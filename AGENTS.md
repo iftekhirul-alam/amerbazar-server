@@ -1,17 +1,122 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AmerBazar Development Rules
 
-## This is NOT the Next.js you know
+## Project Identity
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+Name: AmerBazar
+Bangla: আমার বাজার
+Purpose: Community marketplace for pre-owned goods.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Architecture
 
-<!-- END:nextjs-agent-rules -->
+AmerBazar consists of TWO independent projects:
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+1. AmerBazar: Next.js frontend.
+2. AmerBazar-Server: Express.js backend.
 
-## Next.js upgrade reminders
+IMPORTANT:
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+- This is NOT a monorepo.
+- Each project has its own Git repository.
+- Each project has its own package.json and dependencies.
+- Each project has its own README.md and environment configuration.
+- Never create a shared root package.json.
+- Never initialize Git at the common parent workspace.
+- Never combine frontend and backend source code.
 
-<!-- END:nextjs-agent-upgrade -->
+## Frontend Stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Motion
+
+## Backend Stack
+
+- Express.js
+- TypeScript
+- MongoDB
+- BetterAuth
+- JWT-based RBAC
+
+## Brand Colors
+
+Primary: #065F46
+Secondary: #D1FAE5
+Accent: #D97706
+Background: #F9FAFB
+Surface: #FFFFFF
+Heading: #111827
+Body: #4B5563
+
+## Development Rules
+
+1. Follow the supplied project requirements.
+2. Use modular, maintainable architecture.
+3. Inspect existing files before modifying them.
+4. Do not rewrite unrelated working code.
+5. Never install unnecessary packages.
+6. Secure all environment variables.
+7. Validate frontend and backend inputs.
+8. Implement proper authentication and authorization.
+9. Maintain responsive design.
+10. Test every implemented feature.
+11. Use meaningful Git commits.
+12. Keep documentation updated.
+
+## Repository Rules
+
+- Work only in the repository assigned to the current task.
+- Never modify the other repository unless explicitly instructed.
+- When integration is required, use documented API contracts.
+- Keep frontend and backend Git histories completely independent.
+
+## OpenCode Workflow
+
+1. Inspect existing implementation.
+2. Plan the requested task.
+3. Implement only the approved task.
+4. Run relevant tests and builds.
+5. Fix introduced errors.
+6. Summarize modified files and results.
+7. Do not proceed to unrelated tasks automatically.
+
+---
+
+## AmerBazar-Server — Repository Guidelines
+
+This repository is **AmerBazar-Server** (Express.js + TypeScript + MongoDB). It does not contain frontend code and never uses a root/monorepo `package.json`.
+
+### Commands
+
+```bash
+npm run dev        # tsx watch src/server.ts (port 8000)
+npm run build      # tsc -> dist/
+npm start          # node dist/server.js
+npm run typecheck  # tsc --noEmit
+npm run lint       # eslint .
+npm run lint:fix   # eslint . --fix
+```
+
+### Architecture Conventions
+
+- `src/config/` — environment loading/validation and shared constants.
+- `src/middlewares/` — Express middleware (CORS, auth/RBAC, validation, errors).
+- `src/modules/<feature>/` — feature modules with `*.controller.ts`, `*.routes.ts`, and later `*.model.ts`, `*.schema.ts`, `*.service.ts`.
+- `src/routes/` — mounts module routers under `/api`.
+- `src/lib/` — shared framework-free helpers (`HttpError`, response helpers).
+- `src/utils/` — small utilities (`asyncHandler`, pagination, etc.).
+- `src/app.ts` — Express app wiring; `src/server.ts` — server bootstrap only.
+- Use relative imports (not path aliases) so the compiled `dist/` output runs directly under Node.
+- All API responses use `{ data }` for success and `{ error: { message, issues? } }` for failures.
+- Use `asyncHandler` for async route handlers and throw `HttpError` for expected failures.
+- Never expose secrets to responses or logs; `.env` files are ignored except `.env.example`.
+- Add new environment variables to `src/config/env.ts` (Zod schema), `.env.example`, and `README.md`.
+
+### Current Foundation
+
+- Express app with Helmet, CORS allowlist from `CLIENT_ORIGINS`, JSON/urlencoded body limits.
+- Centralized 404 and error handling.
+- `GET /api/health` liveness endpoint.
+- Environment validation fails fast with a clear message on misconfiguration.
+- Planned phases: MongoDB connection → Better Auth/JWT RBAC → marketplace modules → payments → Gemini assistant → deployment.

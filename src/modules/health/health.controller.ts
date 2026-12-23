@@ -1,0 +1,16 @@
+import type { Request, Response } from "express"
+
+import { env } from "../../config/env"
+
+/** GET /api/health — liveness probe for uptime checks and deployment platforms. */
+export function getHealth(_req: Request, res: Response) {
+  res.status(200).json({
+    data: {
+      status: "ok",
+      service: "amerbazar-server",
+      environment: env.nodeEnv,
+      uptime: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+    },
+  })
+}
