@@ -12,13 +12,14 @@ Independent Express.js + TypeScript backend API for **AmerBazar (আমার �
 - **Security:** Helmet, CORS, JSON body-size limits
 - **Validation:** Zod (environment variables; request validation in later phases)
 - **Dev tooling:** tsx, ESLint 10 + typescript-eslint
-- **Planned integrations:** MongoDB Atlas, Better Auth + JWT/RBAC, Stripe/SSLCommerz, Google Gemini, ImgBB
+- **Database:** MongoDB Atlas via Mongoose (`src/config/db.ts`, 7 core collections + Zod-validated repositories)
+- **Planned integrations:** Better Auth + JWT/RBAC, Stripe/SSLCommerz, Google Gemini, ImgBB
 
 ## Current Status
 
-Foundation phase complete: Express server, modular folder architecture, validated environment config, security middleware, CORS, centralized error handling and a health-check endpoint.
+Foundation and MongoDB database layer complete: Express server, validated environment config, security middleware, CORS, centralized error handling (including Mongoose validation, cast, and duplicate-key errors), health-check endpoint with DB status, and 7 Mongoose domain modules with indexes, Zod schemas, and repositories.
 
-Domain modules (auth, users, listings, categories, orders, payments, reviews, AI assistant) will be added step by step in later phases.
+API routes for auth, listings, categories, orders, payments, reviews, and the AI assistant will be added step by step in later phases.
 
 ## Getting Started
 
@@ -41,7 +42,20 @@ Copy `.env.example` to `.env.local` (or `.env`). `.env.local` takes precedence; 
 | `PORT` | No | `8000` | Port the Express server listens on |
 | `CLIENT_ORIGINS` | No | `http://localhost:3000` | Comma-separated frontend origins allowed to call the API with credentials |
 
-Future integration variables (MongoDB, Better Auth, ImgBB, Stripe, Gemini) are listed as commented placeholders in `.env.example` and become required in their respective phases.
+| `MONGODB_URI` | Required for DB | — | MongoDB Atlas / local connection string (`mongodb://` or `mongodb+srv://`) |
+| `MONGODB_DB` | No | `amerbazar` | Target MongoDB database name |
+
+Future integration variables (Better Auth, ImgBB, Stripe, Gemini) are listed as commented placeholders in `.env.example` and become required in their respective phases.
+
+## MongoDB Collections & Count Reconciliation
+
+The original specification mentioned "8 MongoDB collections" while listing **7 core business collections**. To resolve this cleanly:
+
+1. **7 core business collections (implemented):** `users`, `categories`, `listings`, `orders`, `payments`, `reviews`, `sellerApplications`
+2. **8th business collection (planned):** `notifications` — reserved in `PLANNED_COLLECTIONS` for the in-app notifications phase
+3. **Auth infrastructure collections (Better Auth):** `session`, `account`, `verification`, `jwks` — managed separately from business domain collections (passwords are hashed inside `account`, never stored on `users`)
+
+See `src/config/constants.ts` for the canonical registry and `scripts/verify-db.ts` (`npm run db:verify`) to sync all indexes and verify CRUD, unique/partial constraints, atomic listing reservations, and rating aggregations.
 
 ## Scripts
 
@@ -53,6 +67,7 @@ Future integration variables (MongoDB, Better Auth, ImgBB, Stripe, Gemini) are l
 | `npm run typecheck` | Run `tsc --noEmit` |
 | `npm run lint` | Run ESLint over the repository |
 | `npm run lint:fix` | Run ESLint and auto-fix fixable issues |
+| `npm run db:verify` | Connect to MongoDB, sync indexes, run CRUD/constraint tests, and clean up test docs |
 
 ## API
 

@@ -1,0 +1,32 @@
+import { z } from "zod"
+
+import { LIMITS, SELLER_APPLICATION_STATUSES } from "../../config/constants"
+import { objectIdSchema } from "../../lib/object-id"
+
+export const createSellerApplicationSchema = z.object({
+  userId: objectIdSchema,
+  businessName: z.string().trim().min(2).max(100),
+  businessDescription: z
+    .string()
+    .trim()
+    .min(10)
+    .max(LIMITS.maxBusinessDescriptionLength),
+  nidOrDocument: z.string().trim().max(500).optional(),
+})
+
+export const reviewSellerApplicationSchema = z.object({
+  status: z.enum(["approved", "rejected"] as const),
+  reviewedBy: objectIdSchema,
+  rejectionReason: z.string().trim().max(400).optional(),
+})
+
+export const listSellerApplicationsSchema = z.object({
+  status: z.enum(SELLER_APPLICATION_STATUSES).optional(),
+})
+
+export type CreateSellerApplicationInput = z.infer<
+  typeof createSellerApplicationSchema
+>
+export type ReviewSellerApplicationInput = z.infer<
+  typeof reviewSellerApplicationSchema
+>

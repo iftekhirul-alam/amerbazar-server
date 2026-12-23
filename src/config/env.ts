@@ -9,6 +9,15 @@ const rootDir = process.cwd()
 dotenv.config({ path: path.resolve(rootDir, ".env.local"), quiet: true })
 dotenv.config({ path: path.resolve(rootDir, ".env"), quiet: true })
 
+const mongoUriSchema = z
+  .string()
+  .trim()
+  .refine(
+    (value) =>
+      value.startsWith("mongodb://") || value.startsWith("mongodb+srv://"),
+    "MONGODB_URI must start with mongodb:// or mongodb+srv://"
+  )
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -34,13 +43,21 @@ const envSchema = z.object({
         .array(z.url("Each CLIENT_ORIGINS entry must be a valid URL"))
         .min(1, "At least one frontend origin is required in CLIENT_ORIGINS")
     ),
+  MONGODB_URI: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    mongoUriSchema.optional()
+  ),
+  MONGODB_DB: z.string().trim().min(1).default("amerbazar"),
 })
 
 const parsed = envSchema.safeParse(process.env)
 
 if (!parsed.success) {
   const details = parsed.error.issues
-    .map((issue) => `  - ${issue.path.map(String).join(".") || "env"}: ${issue.message}`)
+    .map(
+      (issue) =>
+        `  - ${issue.path.map(String).join(".") || "env"}: ${issue.message}`
+    )
     .join("\n")
 
   throw new Error(
@@ -52,6 +69,8 @@ export const env = {
   nodeEnv: parsed.data.NODE_ENV,
   port: parsed.data.PORT,
   clientOrigins: parsed.data.CLIENT_ORIGINS,
+  mongodbUri: parsed.data.MONGODB_URI,
+  mongodbDb: parsed.data.MONGODB_DB,
   isProduction: parsed.data.NODE_ENV === "production",
   isTest: parsed.data.NODE_ENV === "test",
 } as const

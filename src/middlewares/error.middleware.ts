@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from "express"
+import mongoose from "mongoose"
 import { ZodError } from "zod"
 
 import { env } from "../config/env"
@@ -13,6 +14,17 @@ function isBodyParserError(
     "status" in error &&
     typeof (error as { status?: unknown }).status === "number" &&
     "type" in error
+  )
+}
+
+function isDuplicateKeyError(
+  error: unknown
+): error is { code: number; keyPattern?: Record<string, unknown> } {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === 11000
   )
 }
 
@@ -43,6 +55,29 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
         path: issue.path.map(String).join(".") || "body",
         message: issue.message,
       })),
+    }
+  } else if (error instanceof mongoose.Error.ValidationError) {
+    status = 422
+    payload = {
+      message: "Validation failed",
+      issues: Object.values(error.errors).map((err) => ({
+        path: err.path || "document",
+        message: err.message,
+      })),
+    }
+  } else if (error instanceof mongoose.Error.CastError) {
+    status = 400
+    payload = {
+      message: `Invalid ${error.path || "identifier"}`,
+    }
+  } else if (isDuplicateKeyError(error)) {
+    status = 409
+    const fields = Object.keys(error.keyPattern ?? {})
+    payload = {
+      message:
+        fields.length > 0
+          ? `A record with the same ${fields.join(", ")} already exists`
+          : "Duplicate record conflict",
     }
   } else if (isBodyParserError(error)) {
     status = error.status >= 400 && error.status < 500 ? error.status : 400
