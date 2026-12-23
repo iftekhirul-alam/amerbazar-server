@@ -1,19 +1,19 @@
 import type { Request, Response } from "express"
 
-import { HttpError } from "../../lib/http-error"
-import { sendPaginated, sendSuccess } from "../../lib/response"
+import { HttpError } from "../../lib/http-error.js"
+import { sendPaginated, sendSuccess } from "../../lib/response.js"
 import {
   getValidatedBody,
   getValidatedParams,
   getValidatedQuery,
-} from "../../middlewares/validate.middleware"
-import { userService } from "./user.service"
+} from "../../middlewares/validate.middleware.js"
+import { userService } from "./user.service.js"
 import type {
   ListUsersQueryInput,
   UpdateUserBanInput,
   UpdateUserProfileInput,
   UpdateUserRoleInput,
-} from "./user.schema"
+} from "./user.schema.js"
 
 function requireActor(req: Request) {
   if (!req.user) throw new HttpError(401, "Authentication required")

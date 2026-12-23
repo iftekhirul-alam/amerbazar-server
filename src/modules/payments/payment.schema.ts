@@ -5,8 +5,8 @@ import {
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
   SUPPORTED_CURRENCIES,
-} from "../../config/constants"
-import { objectIdSchema } from "../../lib/object-id"
+} from "../../config/constants.js"
+import { objectIdSchema } from "../../lib/object-id.js"
 
 export const createPaymentSchema = z.object({
   orderId: objectIdSchema,
@@ -21,7 +21,7 @@ export const updatePaymentStatusSchema = z.object({
   gatewayResponse: z.record(z.string(), z.unknown()).optional(),
 })
 
-import { paginationSchema } from "../../lib/validation"
+import { paginationSchema } from "../../lib/validation.js"
 
 export const initiatePaymentBodySchema = z.object({
   orderId: objectIdSchema,

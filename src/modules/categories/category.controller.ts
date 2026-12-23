@@ -1,15 +1,15 @@
 import type { Request, Response } from "express"
 
-import { sendSuccess } from "../../lib/response"
+import { sendSuccess } from "../../lib/response.js"
 import {
   getValidatedBody,
   getValidatedParams,
-} from "../../middlewares/validate.middleware"
-import { categoryService } from "./category.service"
+} from "../../middlewares/validate.middleware.js"
+import { categoryService } from "./category.service.js"
 import type {
   CreateCategoryInput,
   UpdateCategoryInput,
-} from "./category.schema"
+} from "./category.schema.js"
 
 export const categoryController = {
   async list(req: Request, res: Response) {

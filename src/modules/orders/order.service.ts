@@ -1,14 +1,14 @@
-import { HttpError } from "../../lib/http-error"
-import { toObjectId } from "../../lib/object-id"
+import { HttpError } from "../../lib/http-error.js"
+import { toObjectId } from "../../lib/object-id.js"
 import type { AuthContextUser } from "../../types/express"
-import { buildPaginationMeta } from "../../utils/pagination"
-import { listingRepository } from "../listings/listing.repository"
-import { type IOrder, OrderModel } from "./order.model"
-import { orderRepository } from "./order.repository"
+import { buildPaginationMeta } from "../../utils/pagination.js"
+import { listingRepository } from "../listings/listing.repository.js"
+import { type IOrder, OrderModel } from "./order.model.js"
+import { orderRepository } from "./order.repository.js"
 import type {
   ListOrdersQueryInput,
   PlaceOrderBodyInput,
-} from "./order.schema"
+} from "./order.schema.js"
 
 function serializeOrder(order: IOrder) {
   return {

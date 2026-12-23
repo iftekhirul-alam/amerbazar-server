@@ -1,8 +1,8 @@
 import type { Request, Response } from "express"
 
-import { HttpError } from "../../lib/http-error"
-import { sendSuccess } from "../../lib/response"
-import { dashboardService } from "./dashboard.service"
+import { HttpError } from "../../lib/http-error.js"
+import { sendSuccess } from "../../lib/response.js"
+import { dashboardService } from "./dashboard.service.js"
 
 function requireActor(req: Request) {
   if (!req.user) throw new HttpError(401, "Authentication required")

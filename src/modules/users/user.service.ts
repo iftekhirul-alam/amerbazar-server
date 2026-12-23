@@ -1,15 +1,15 @@
-import { HttpError } from "../../lib/http-error"
-import { toObjectId } from "../../lib/object-id"
-import { buildPaginationMeta, escapeRegex } from "../../utils/pagination"
-import { ListingModel } from "../listings/listing.model"
-import { type IUser, UserModel } from "./user.model"
-import { userRepository } from "./user.repository"
+import { HttpError } from "../../lib/http-error.js"
+import { toObjectId } from "../../lib/object-id.js"
+import { buildPaginationMeta, escapeRegex } from "../../utils/pagination.js"
+import { ListingModel } from "../listings/listing.model.js"
+import { type IUser, UserModel } from "./user.model.js"
+import { userRepository } from "./user.repository.js"
 import type {
   ListUsersQueryInput,
   UpdateUserBanInput,
   UpdateUserProfileInput,
   UpdateUserRoleInput,
-} from "./user.schema"
+} from "./user.schema.js"
 
 function serializeUser(user: IUser) {
   return {

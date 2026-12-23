@@ -10,8 +10,8 @@ import {
   type CurrencyCode,
   type ListingCondition,
   type ListingStatus,
-} from "../../config/constants"
-import { baseSchemaOptions } from "../../lib/to-json"
+} from "../../config/constants.js"
+import { baseSchemaOptions } from "../../lib/to-json.js"
 
 export interface IListingReservation {
   buyerId: Types.ObjectId

@@ -1,7 +1,7 @@
 import type { Request, Response } from "express"
 
-import { getDbStatus } from "../../config/db"
-import { env } from "../../config/env"
+import { getDbStatus } from "../../config/db.js"
+import { env } from "../../config/env.js"
 
 /** GET /api/health — liveness probe for uptime checks and deployment platforms. */
 export function getHealth(_req: Request, res: Response) {

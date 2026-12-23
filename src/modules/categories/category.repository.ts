@@ -1,14 +1,14 @@
 import type { Types } from "mongoose"
 
-import { toObjectId } from "../../lib/object-id"
-import { slugifyText } from "../../lib/validation"
-import { CategoryModel, type ICategory } from "./category.model"
+import { toObjectId } from "../../lib/object-id.js"
+import { slugifyText } from "../../lib/validation.js"
+import { CategoryModel, type ICategory } from "./category.model.js"
 import {
   type CreateCategoryInput,
   createCategorySchema,
   type UpdateCategoryInput,
   updateCategorySchema,
-} from "./category.schema"
+} from "./category.schema.js"
 
 export const categoryRepository = {
   async create(input: CreateCategoryInput): Promise<ICategory> {

@@ -1,14 +1,14 @@
 import type { Types } from "mongoose"
 
-import type { SellerStatus, UserRole } from "../../config/constants"
-import { toObjectId } from "../../lib/object-id"
-import { type IUser, UserModel } from "./user.model"
+import type { SellerStatus, UserRole } from "../../config/constants.js"
+import { toObjectId } from "../../lib/object-id.js"
+import { type IUser, UserModel } from "./user.model.js"
 import {
   type CreateUserInput,
   createUserSchema,
   type UpdateUserProfileInput,
   updateUserProfileSchema,
-} from "./user.schema"
+} from "./user.schema.js"
 
 export const userRepository = {
   async create(input: CreateUserInput): Promise<IUser> {

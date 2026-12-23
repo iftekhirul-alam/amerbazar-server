@@ -1,7 +1,7 @@
 import { Types } from "mongoose"
 import { z } from "zod"
 
-import { HttpError } from "./http-error"
+import { HttpError } from "./http-error.js"
 
 export const objectIdSchema = z
   .string()

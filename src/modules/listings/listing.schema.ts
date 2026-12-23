@@ -6,9 +6,9 @@ import {
   LISTING_CONDITIONS,
   LISTING_STATUSES,
   SUPPORTED_CURRENCIES,
-} from "../../config/constants"
-import { objectIdSchema } from "../../lib/object-id"
-import { httpsUrlSchema, paginationSchema } from "../../lib/validation"
+} from "../../config/constants.js"
+import { objectIdSchema } from "../../lib/object-id.js"
+import { httpsUrlSchema, paginationSchema } from "../../lib/validation.js"
 
 export const createListingSchema = z.object({
   title: z

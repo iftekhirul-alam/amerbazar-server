@@ -1,11 +1,11 @@
-import { HttpError } from "../../lib/http-error"
+import { HttpError } from "../../lib/http-error.js"
 import type { AuthContextUser } from "../../types/express"
-import { listingRepository } from "../listings/listing.repository"
-import { orderRepository } from "../orders/order.repository"
-import { userRepository } from "../users/user.repository"
-import { type IReview, ReviewModel } from "./review.model"
-import { reviewRepository } from "./review.repository"
-import type { CreateReviewBodyInput } from "./review.schema"
+import { listingRepository } from "../listings/listing.repository.js"
+import { orderRepository } from "../orders/order.repository.js"
+import { userRepository } from "../users/user.repository.js"
+import { type IReview, ReviewModel } from "./review.model.js"
+import { reviewRepository } from "./review.repository.js"
+import type { CreateReviewBodyInput } from "./review.schema.js"
 
 function serializeReview(review: IReview) {
   return {

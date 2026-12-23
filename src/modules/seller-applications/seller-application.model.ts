@@ -5,8 +5,8 @@ import {
   LIMITS,
   SELLER_APPLICATION_STATUSES,
   type SellerApplicationStatus,
-} from "../../config/constants"
-import { baseSchemaOptions } from "../../lib/to-json"
+} from "../../config/constants.js"
+import { baseSchemaOptions } from "../../lib/to-json.js"
 
 export interface ISellerApplication {
   _id: Types.ObjectId

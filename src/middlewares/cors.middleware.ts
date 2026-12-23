@@ -1,7 +1,7 @@
 import type { CorsOptions } from "cors"
 
-import { env } from "../config/env"
-import { HttpError } from "../lib/http-error"
+import { env } from "../config/env.js"
+import { HttpError } from "../lib/http-error.js"
 
 /**
  * CORS policy for the AmerBazar frontend. Only origins listed in

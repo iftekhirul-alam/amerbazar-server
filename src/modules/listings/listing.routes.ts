@@ -1,21 +1,21 @@
 import { Router } from "express"
 
-import { idParamSchema, slugParamSchema } from "../../lib/params"
+import { idParamSchema, slugParamSchema } from "../../lib/params.js"
 import {
   requireApprovedSeller,
   requireAuth,
   requireRole,
-} from "../../middlewares/auth.middleware"
-import { validate } from "../../middlewares/validate.middleware"
-import { asyncHandler } from "../../utils/async-handler"
-import { listingController } from "./listing.controller"
+} from "../../middlewares/auth.middleware.js"
+import { validate } from "../../middlewares/validate.middleware.js"
+import { asyncHandler } from "../../utils/async-handler.js"
+import { listingController } from "./listing.controller.js"
 import {
   createListingSchema,
   featureListingSchema,
   listingQuerySchema,
   moderateListingSchema,
   updateListingSchema,
-} from "./listing.schema"
+} from "./listing.schema.js"
 
 export const listingRoutes = Router()
 

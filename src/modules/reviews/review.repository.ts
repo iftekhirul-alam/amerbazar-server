@@ -1,9 +1,9 @@
 import type { Types } from "mongoose"
 
-import { HttpError } from "../../lib/http-error"
-import { toObjectId } from "../../lib/object-id"
-import { type IReview, ReviewModel } from "./review.model"
-import { type CreateReviewInput, createReviewSchema } from "./review.schema"
+import { HttpError } from "../../lib/http-error.js"
+import { toObjectId } from "../../lib/object-id.js"
+import { type IReview, ReviewModel } from "./review.model.js"
+import { type CreateReviewInput, createReviewSchema } from "./review.schema.js"
 
 export const reviewRepository = {
   async create(input: CreateReviewInput): Promise<IReview> {

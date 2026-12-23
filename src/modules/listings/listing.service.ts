@@ -1,20 +1,20 @@
 import type { SortOrder } from "mongoose"
 
-import { HttpError } from "../../lib/http-error"
-import { toObjectId } from "../../lib/object-id"
+import { HttpError } from "../../lib/http-error.js"
+import { toObjectId } from "../../lib/object-id.js"
 import type { AuthContextUser } from "../../types/express"
-import { buildPaginationMeta, escapeRegex } from "../../utils/pagination"
-import { categoryRepository } from "../categories/category.repository"
-import { OrderModel } from "../orders/order.model"
-import { type IListing, ListingModel } from "./listing.model"
-import { listingRepository } from "./listing.repository"
+import { buildPaginationMeta, escapeRegex } from "../../utils/pagination.js"
+import { categoryRepository } from "../categories/category.repository.js"
+import { OrderModel } from "../orders/order.model.js"
+import { type IListing, ListingModel } from "./listing.model.js"
+import { listingRepository } from "./listing.repository.js"
 import type {
   CreateListingInput,
   FeatureListingInput,
   ListingQueryInput,
   ModerateListingInput,
   UpdateListingInput,
-} from "./listing.schema"
+} from "./listing.schema.js"
 
 function serializeListing(item: IListing) {
   return {

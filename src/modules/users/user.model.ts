@@ -7,8 +7,8 @@ import {
   USER_ROLES,
   type SellerStatus,
   type UserRole,
-} from "../../config/constants"
-import { baseSchemaOptions } from "../../lib/to-json"
+} from "../../config/constants.js"
+import { baseSchemaOptions } from "../../lib/to-json.js"
 
 export interface IUser {
   _id: Types.ObjectId

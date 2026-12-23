@@ -2,6 +2,7 @@
   "name": "amerbazar-server",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "AmerBazar backend API — Express.js, TypeScript and MongoDB.",
   "main": "dist/server.js",
   "scripts": {
@@ -12,16 +13,19 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "db:verify": "tsx scripts/verify-db.ts",
-    "api:verify": "tsx scripts/verify-api.ts"
+    "api:verify": "tsx scripts/verify-api.ts",
+    "auth:verify": "tsx scripts/verify-auth.ts"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "better-auth": "^1.7.31",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "helmet": "^9.0.0",
+    "jose": "^6.3.1",
     "mongoose": "^9.13.6",
     "zod": "^4.6.7"
   },

@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-import { LIMITS, SELLER_APPLICATION_STATUSES } from "../../config/constants"
-import { objectIdSchema } from "../../lib/object-id"
+import { LIMITS, SELLER_APPLICATION_STATUSES } from "../../config/constants.js"
+import { objectIdSchema } from "../../lib/object-id.js"
 
 export const createSellerApplicationSchema = z.object({
   userId: objectIdSchema,
@@ -24,7 +24,7 @@ export const listSellerApplicationsSchema = z.object({
   status: z.enum(SELLER_APPLICATION_STATUSES).optional(),
 })
 
-import { paginationSchema } from "../../lib/validation"
+import { paginationSchema } from "../../lib/validation.js"
 
 export const applySellerBodySchema = z.object({
   businessName: z.string().trim().min(2).max(100),

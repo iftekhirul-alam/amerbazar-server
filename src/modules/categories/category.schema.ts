@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-import { LIMITS } from "../../config/constants"
-import { optionalHttpsUrlSchema } from "../../lib/validation"
+import { LIMITS } from "../../config/constants.js"
+import { optionalHttpsUrlSchema } from "../../lib/validation.js"
 
 export const createCategorySchema = z.object({
   name: z.string().trim().min(2).max(LIMITS.maxCategoryNameLength),

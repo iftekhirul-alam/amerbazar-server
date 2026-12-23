@@ -11,8 +11,8 @@ import {
   type ListingCondition,
   type OrderPaymentStatus,
   type OrderStatus,
-} from "../../config/constants"
-import { baseSchemaOptions } from "../../lib/to-json"
+} from "../../config/constants.js"
+import { baseSchemaOptions } from "../../lib/to-json.js"
 
 export interface IListingSnapshot {
   title: string

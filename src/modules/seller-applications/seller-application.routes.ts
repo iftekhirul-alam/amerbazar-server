@@ -1,15 +1,15 @@
 import { Router } from "express"
 
-import { idParamSchema } from "../../lib/params"
-import { requireAuth, requireRole } from "../../middlewares/auth.middleware"
-import { validate } from "../../middlewares/validate.middleware"
-import { asyncHandler } from "../../utils/async-handler"
-import { sellerApplicationController } from "./seller-application.controller"
+import { idParamSchema } from "../../lib/params.js"
+import { requireAuth, requireRole } from "../../middlewares/auth.middleware.js"
+import { validate } from "../../middlewares/validate.middleware.js"
+import { asyncHandler } from "../../utils/async-handler.js"
+import { sellerApplicationController } from "./seller-application.controller.js"
 import {
   applySellerBodySchema,
   listSellerApplicationsQuerySchema,
   reviewSellerBodySchema,
-} from "./seller-application.schema"
+} from "./seller-application.schema.js"
 
 export const sellerApplicationRoutes = Router()
 

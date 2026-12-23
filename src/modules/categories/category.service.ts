@@ -1,11 +1,11 @@
-import { HttpError } from "../../lib/http-error"
-import { listingRepository } from "../listings/listing.repository"
-import type { ICategory } from "./category.model"
-import { categoryRepository } from "./category.repository"
+import { HttpError } from "../../lib/http-error.js"
+import { listingRepository } from "../listings/listing.repository.js"
+import type { ICategory } from "./category.model.js"
+import { categoryRepository } from "./category.repository.js"
 import type {
   CreateCategoryInput,
   UpdateCategoryInput,
-} from "./category.schema"
+} from "./category.schema.js"
 
 function serializeCategory(category: ICategory) {
   return {

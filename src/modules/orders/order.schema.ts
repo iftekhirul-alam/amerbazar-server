@@ -5,9 +5,9 @@ import {
   LISTING_CONDITIONS,
   ORDER_STATUSES,
   SUPPORTED_CURRENCIES,
-} from "../../config/constants"
-import { objectIdSchema } from "../../lib/object-id"
-import { httpsUrlSchema } from "../../lib/validation"
+} from "../../config/constants.js"
+import { objectIdSchema } from "../../lib/object-id.js"
+import { httpsUrlSchema } from "../../lib/validation.js"
 
 export const shippingAddressSchema = z.object({
   fullName: z.string().trim().min(2).max(80),
@@ -40,8 +40,8 @@ export const transitionOrderStatusSchema = z.object({
   note: z.string().trim().max(300).optional(),
 })
 
-import { ORDER_PAYMENT_STATUSES } from "../../config/constants"
-import { paginationSchema } from "../../lib/validation"
+import { ORDER_PAYMENT_STATUSES } from "../../config/constants.js"
+import { paginationSchema } from "../../lib/validation.js"
 
 export const placeOrderBodySchema = z.object({
   listingId: objectIdSchema,

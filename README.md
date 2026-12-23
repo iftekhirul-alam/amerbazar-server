@@ -13,7 +13,8 @@ Independent Express.js + TypeScript backend API for **AmerBazar (আমার �
 - **Validation:** Zod (environment variables; request validation in later phases)
 - **Dev tooling:** tsx, ESLint 10 + typescript-eslint
 - **Database:** MongoDB Atlas via Mongoose (`src/config/db.ts`, 7 core collections + Zod-validated repositories)
-- **Planned integrations:** Better Auth + JWT/RBAC, Stripe/SSLCommerz, Google Gemini, ImgBB
+- **Auth & RBAC:** Better Auth (MongoDB adapter, `modelName: "users"`), `jwt()` plugin (`/api/auth/token`, `/api/auth/jwks`), `jose` Bearer verification, optional Google OAuth.
+- **Runtime:** Node.js (>= 20), ESM (`"type": "module"`)
 
 ## Current Status
 
@@ -45,7 +46,12 @@ Copy `.env.example` to `.env.local` (or `.env`). `.env.local` takes precedence; 
 | `MONGODB_URI` | Required for DB | — | MongoDB Atlas / local connection string (`mongodb://` or `mongodb+srv://`) |
 | `MONGODB_DB` | No | `amerbazar` | Target MongoDB database name |
 
-Future integration variables (Better Auth, ImgBB, Stripe, Gemini) are listed as commented placeholders in `.env.example` and become required in their respective phases.
+| `BETTER_AUTH_SECRET` | Required for auth | — | Random secret, min 32 characters |
+| `BETTER_AUTH_URL` | No | `http://localhost:8000` | Public base URL of this auth server |
+| `JWT_EXPIRES_IN` | No | `15m` | Short-lived JWT expiry duration |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | No | — | Optional Google OAuth credentials |
+
+Future integration variables (ImgBB, Stripe, Gemini) are listed as commented placeholders in `.env.example` and become required in their respective phases.
 
 ## MongoDB Collections & Count Reconciliation
 
@@ -69,6 +75,7 @@ See `src/config/constants.ts` for the canonical registry and `scripts/verify-db.
 | `npm run lint:fix` | Run ESLint and auto-fix fixable issues |
 | `npm run db:verify` | Connect to MongoDB, sync indexes, run CRUD/constraint tests, and clean up test docs |
 | `npm run api:verify` | Run end-to-end HTTP tests across all 8 REST API modules and clean up test docs |
+| `npm run auth:verify` | Test Better Auth registration, password rules, logout, JWT/JWKS, RBAC, pending seller block, ban enforcement, and clean up |
 
 ## API
 

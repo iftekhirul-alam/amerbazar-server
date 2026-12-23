@@ -4,9 +4,9 @@ import {
   requireApprovedSeller,
   requireAuth,
   requireRole,
-} from "../../middlewares/auth.middleware"
-import { asyncHandler } from "../../utils/async-handler"
-import { dashboardController } from "./dashboard.controller"
+} from "../../middlewares/auth.middleware.js"
+import { asyncHandler } from "../../utils/async-handler.js"
+import { dashboardController } from "./dashboard.controller.js"
 
 export const dashboardRoutes = Router()
 

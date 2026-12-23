@@ -9,8 +9,8 @@ import {
   type CurrencyCode,
   type PaymentMethod,
   type PaymentStatus,
-} from "../../config/constants"
-import { baseSchemaOptions } from "../../lib/to-json"
+} from "../../config/constants.js"
+import { baseSchemaOptions } from "../../lib/to-json.js"
 
 export interface IPayment {
   _id: Types.ObjectId

@@ -1,17 +1,17 @@
 import crypto from "node:crypto"
 
-import { HttpError } from "../../lib/http-error"
+import { HttpError } from "../../lib/http-error.js"
 import type { AuthContextUser } from "../../types/express"
-import { buildPaginationMeta } from "../../utils/pagination"
-import { listingRepository } from "../listings/listing.repository"
-import { orderRepository } from "../orders/order.repository"
-import { type IPayment, PaymentModel } from "./payment.model"
-import { paymentRepository } from "./payment.repository"
+import { buildPaginationMeta } from "../../utils/pagination.js"
+import { listingRepository } from "../listings/listing.repository.js"
+import { orderRepository } from "../orders/order.repository.js"
+import { type IPayment, PaymentModel } from "./payment.model.js"
+import { paymentRepository } from "./payment.repository.js"
 import type {
   InitiatePaymentBodyInput,
   ListPaymentsQueryInput,
   UpdatePaymentStatusInput,
-} from "./payment.schema"
+} from "./payment.schema.js"
 
 function serializePayment(payment: IPayment) {
   return {

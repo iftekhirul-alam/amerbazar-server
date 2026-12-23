@@ -1,18 +1,18 @@
 import type { Request, Response } from "express"
 
-import { HttpError } from "../../lib/http-error"
-import { sendPaginated, sendSuccess } from "../../lib/response"
+import { HttpError } from "../../lib/http-error.js"
+import { sendPaginated, sendSuccess } from "../../lib/response.js"
 import {
   getValidatedBody,
   getValidatedParams,
   getValidatedQuery,
-} from "../../middlewares/validate.middleware"
+} from "../../middlewares/validate.middleware.js"
 import type {
   ApplySellerBodyInput,
   ListSellerApplicationsQueryInput,
   ReviewSellerBodyInput,
-} from "./seller-application.schema"
-import { sellerApplicationService } from "./seller-application.service"
+} from "./seller-application.schema.js"
+import { sellerApplicationService } from "./seller-application.service.js"
 
 function requireActor(req: Request) {
   if (!req.user) throw new HttpError(401, "Authentication required")

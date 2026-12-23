@@ -2,8 +2,8 @@ import type { ErrorRequestHandler } from "express"
 import mongoose from "mongoose"
 import { ZodError } from "zod"
 
-import { env } from "../config/env"
-import { HttpError } from "../lib/http-error"
+import { env } from "../config/env.js"
+import { HttpError } from "../lib/http-error.js"
 
 function isBodyParserError(
   error: unknown

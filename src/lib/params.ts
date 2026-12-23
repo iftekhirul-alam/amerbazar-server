@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { objectIdSchema } from "../lib/object-id"
+import { objectIdSchema } from "../lib/object-id.js"
 
 export const idParamSchema = z.object({
   id: objectIdSchema,

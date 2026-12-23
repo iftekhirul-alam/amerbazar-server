@@ -4,9 +4,9 @@ import {
   LIMITS,
   SELLER_STATUSES,
   USER_ROLES,
-} from "../../config/constants"
-import { objectIdSchema } from "../../lib/object-id"
-import { optionalHttpsUrlSchema } from "../../lib/validation"
+} from "../../config/constants.js"
+import { objectIdSchema } from "../../lib/object-id.js"
+import { optionalHttpsUrlSchema } from "../../lib/validation.js"
 
 export const createUserSchema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -42,7 +42,7 @@ export const toggleWishlistSchema = z.object({
   listingId: objectIdSchema,
 })
 
-import { paginationSchema } from "../../lib/validation"
+import { paginationSchema } from "../../lib/validation.js"
 
 export const listUsersQuerySchema = paginationSchema.extend({
   role: z.enum(USER_ROLES).optional(),

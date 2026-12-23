@@ -1,13 +1,13 @@
 import type { Request, Response } from "express"
 
-import { HttpError } from "../../lib/http-error"
-import { sendSuccess } from "../../lib/response"
+import { HttpError } from "../../lib/http-error.js"
+import { sendSuccess } from "../../lib/response.js"
 import {
   getValidatedBody,
   getValidatedParams,
-} from "../../middlewares/validate.middleware"
-import type { CreateReviewBodyInput } from "./review.schema"
-import { reviewService } from "./review.service"
+} from "../../middlewares/validate.middleware.js"
+import type { CreateReviewBodyInput } from "./review.schema.js"
+import { reviewService } from "./review.service.js"
 
 function requireActor(req: Request) {
   if (!req.user) throw new HttpError(401, "Authentication required")

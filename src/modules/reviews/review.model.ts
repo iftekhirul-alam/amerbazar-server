@@ -1,7 +1,7 @@
 import mongoose, { type Model, Schema, type Types } from "mongoose"
 
-import { COLLECTIONS, LIMITS } from "../../config/constants"
-import { baseSchemaOptions } from "../../lib/to-json"
+import { COLLECTIONS, LIMITS } from "../../config/constants.js"
+import { baseSchemaOptions } from "../../lib/to-json.js"
 
 export interface IReview {
   _id: Types.ObjectId

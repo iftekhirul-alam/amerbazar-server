@@ -48,6 +48,26 @@ const envSchema = z.object({
     mongoUriSchema.optional()
   ),
   MONGODB_DB: z.string().trim().min(1).default("amerbazar"),
+  BETTER_AUTH_SECRET: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z
+      .string()
+      .min(32, "BETTER_AUTH_SECRET must be at least 32 characters")
+      .optional()
+  ),
+  BETTER_AUTH_URL: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.url("BETTER_AUTH_URL must be a valid URL").optional()
+  ),
+  GOOGLE_CLIENT_ID: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().trim().min(1).optional()
+  ),
+  GOOGLE_CLIENT_SECRET: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().trim().min(1).optional()
+  ),
+  JWT_EXPIRES_IN: z.string().trim().min(2).default("15m"),
 })
 
 const parsed = envSchema.safeParse(process.env)
@@ -71,6 +91,12 @@ export const env = {
   clientOrigins: parsed.data.CLIENT_ORIGINS,
   mongodbUri: parsed.data.MONGODB_URI,
   mongodbDb: parsed.data.MONGODB_DB,
+  betterAuthSecret: parsed.data.BETTER_AUTH_SECRET,
+  betterAuthUrl:
+    parsed.data.BETTER_AUTH_URL ?? `http://localhost:${parsed.data.PORT}`,
+  googleClientId: parsed.data.GOOGLE_CLIENT_ID,
+  googleClientSecret: parsed.data.GOOGLE_CLIENT_SECRET,
+  jwtExpiresIn: parsed.data.JWT_EXPIRES_IN,
   isProduction: parsed.data.NODE_ENV === "production",
   isTest: parsed.data.NODE_ENV === "test",
 } as const

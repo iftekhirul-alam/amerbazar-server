@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-import { LIMITS } from "../../config/constants"
-import { objectIdSchema } from "../../lib/object-id"
+import { LIMITS } from "../../config/constants.js"
+import { objectIdSchema } from "../../lib/object-id.js"
 
 export const createReviewSchema = z.object({
   orderId: objectIdSchema,

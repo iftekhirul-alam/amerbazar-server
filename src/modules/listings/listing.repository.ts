@@ -2,10 +2,10 @@ import crypto from "node:crypto"
 
 import type { SortOrder, Types } from "mongoose"
 
-import type { ListingStatus } from "../../config/constants"
-import { toObjectId } from "../../lib/object-id"
-import { slugifyText } from "../../lib/validation"
-import { type IListing, ListingModel } from "./listing.model"
+import type { ListingStatus } from "../../config/constants.js"
+import { toObjectId } from "../../lib/object-id.js"
+import { slugifyText } from "../../lib/validation.js"
+import { type IListing, ListingModel } from "./listing.model.js"
 import {
   type CreateListingInput,
   createListingSchema,
@@ -13,7 +13,7 @@ import {
   listingQuerySchema,
   type UpdateListingInput,
   updateListingSchema,
-} from "./listing.schema"
+} from "./listing.schema.js"
 
 function buildListingSlug(title: string, explicit?: string): string {
   if (explicit) return explicit

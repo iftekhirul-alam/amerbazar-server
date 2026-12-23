@@ -1,17 +1,32 @@
-import { createApp } from "./app"
-import { connectDB, disconnectDB } from "./config/db"
-import { env } from "./config/env"
+import { createApp } from "./app.js"
+import { getAuth, type AuthInstance } from "./config/auth.js"
+import { connectDB, disconnectDB } from "./config/db.js"
+import { env } from "./config/env.js"
+import { createBetterAuthMiddleware } from "./middlewares/better-auth.middleware.js"
 
 async function start() {
+  let auth: AuthInstance | undefined
+
   if (env.mongodbUri) {
     await connectDB()
+    if (env.betterAuthSecret) {
+      auth = getAuth()
+      console.log("[amerbazar-server] Better Auth initialized with MongoDB + JWT")
+    } else {
+      console.warn(
+        "[amerbazar-server] BETTER_AUTH_SECRET not set — auth routes disabled"
+      )
+    }
   } else {
     console.warn(
-      "[amerbazar-server] MONGODB_URI not set — starting without database connection"
+      "[amerbazar-server] MONGODB_URI not set — starting without database/auth"
     )
   }
 
-  const app = createApp()
+  const app = createApp({
+    auth,
+    authMiddleware: auth ? createBetterAuthMiddleware(auth) : undefined,
+  })
 
   const server = app.listen(env.port, () => {
     console.log(

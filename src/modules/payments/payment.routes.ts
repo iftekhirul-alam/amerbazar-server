@@ -1,15 +1,15 @@
 import { Router } from "express"
 
-import { idParamSchema, orderIdParamSchema } from "../../lib/params"
-import { requireAuth, requireRole } from "../../middlewares/auth.middleware"
-import { validate } from "../../middlewares/validate.middleware"
-import { asyncHandler } from "../../utils/async-handler"
-import { paymentController } from "./payment.controller"
+import { idParamSchema, orderIdParamSchema } from "../../lib/params.js"
+import { requireAuth, requireRole } from "../../middlewares/auth.middleware.js"
+import { validate } from "../../middlewares/validate.middleware.js"
+import { asyncHandler } from "../../utils/async-handler.js"
+import { paymentController } from "./payment.controller.js"
 import {
   initiatePaymentBodySchema,
   listPaymentsQuerySchema,
   updatePaymentStatusSchema,
-} from "./payment.schema"
+} from "./payment.schema.js"
 
 export const paymentRoutes = Router()
 

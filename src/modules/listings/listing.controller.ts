@@ -1,20 +1,20 @@
 import type { Request, Response } from "express"
 
-import { HttpError } from "../../lib/http-error"
-import { sendPaginated, sendSuccess } from "../../lib/response"
+import { HttpError } from "../../lib/http-error.js"
+import { sendPaginated, sendSuccess } from "../../lib/response.js"
 import {
   getValidatedBody,
   getValidatedParams,
   getValidatedQuery,
-} from "../../middlewares/validate.middleware"
+} from "../../middlewares/validate.middleware.js"
 import type {
   CreateListingInput,
   FeatureListingInput,
   ListingQueryInput,
   ModerateListingInput,
   UpdateListingInput,
-} from "./listing.schema"
-import { listingService } from "./listing.service"
+} from "./listing.schema.js"
+import { listingService } from "./listing.service.js"
 
 function requireActor(req: Request) {
   if (!req.user) throw new HttpError(401, "Authentication required")

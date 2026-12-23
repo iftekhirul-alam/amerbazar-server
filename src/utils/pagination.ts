@@ -1,4 +1,4 @@
-import type { PaginationMeta } from "../lib/response"
+import type { PaginationMeta } from "../lib/response.js"
 
 export function buildPaginationMeta(
   page: number,

@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express"
 
-import type { UserRole } from "../config/constants"
-import { HttpError } from "../lib/http-error"
+import type { UserRole } from "../config/constants.js"
+import { HttpError } from "../lib/http-error.js"
 
 /**
  * Ensures a request has an authenticated, non-banned user attached to `req.user`.

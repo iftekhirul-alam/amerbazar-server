@@ -1,13 +1,13 @@
 import type { Types } from "mongoose"
 
-import { toObjectId } from "../../lib/object-id"
-import { type IPayment, PaymentModel } from "./payment.model"
+import { toObjectId } from "../../lib/object-id.js"
+import { type IPayment, PaymentModel } from "./payment.model.js"
 import {
   type CreatePaymentInput,
   createPaymentSchema,
   type UpdatePaymentStatusInput,
   updatePaymentStatusSchema,
-} from "./payment.schema"
+} from "./payment.schema.js"
 
 export const paymentRepository = {
   async create(input: CreatePaymentInput): Promise<IPayment> {

@@ -1,11 +1,11 @@
-import { toObjectId } from "../../lib/object-id"
-import { CategoryModel } from "../categories/category.model"
-import { ListingModel } from "../listings/listing.model"
-import { OrderModel } from "../orders/order.model"
-import { PaymentModel } from "../payments/payment.model"
-import { ReviewModel } from "../reviews/review.model"
-import { SellerApplicationModel } from "../seller-applications/seller-application.model"
-import { UserModel } from "../users/user.model"
+import { toObjectId } from "../../lib/object-id.js"
+import { CategoryModel } from "../categories/category.model.js"
+import { ListingModel } from "../listings/listing.model.js"
+import { OrderModel } from "../orders/order.model.js"
+import { PaymentModel } from "../payments/payment.model.js"
+import { ReviewModel } from "../reviews/review.model.js"
+import { SellerApplicationModel } from "../seller-applications/seller-application.model.js"
+import { UserModel } from "../users/user.model.js"
 
 function toCountMap(rows: { _id: string; count: number }[]) {
   const map: Record<string, number> = {}

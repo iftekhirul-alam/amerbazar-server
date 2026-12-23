@@ -1,14 +1,14 @@
 import { Router } from "express"
 
-import { idParamSchema, slugParamSchema } from "../../lib/params"
-import { requireRole } from "../../middlewares/auth.middleware"
-import { validate } from "../../middlewares/validate.middleware"
-import { asyncHandler } from "../../utils/async-handler"
-import { categoryController } from "./category.controller"
+import { idParamSchema, slugParamSchema } from "../../lib/params.js"
+import { requireRole } from "../../middlewares/auth.middleware.js"
+import { validate } from "../../middlewares/validate.middleware.js"
+import { asyncHandler } from "../../utils/async-handler.js"
+import { categoryController } from "./category.controller.js"
 import {
   createCategorySchema,
   updateCategorySchema,
-} from "./category.schema"
+} from "./category.schema.js"
 
 export const categoryRoutes = Router()
 

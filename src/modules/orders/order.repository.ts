@@ -2,16 +2,16 @@ import crypto from "node:crypto"
 
 import type { Types } from "mongoose"
 
-import type { OrderPaymentStatus } from "../../config/constants"
-import { HttpError } from "../../lib/http-error"
-import { toObjectId } from "../../lib/object-id"
-import { type IOrder, OrderModel } from "./order.model"
+import type { OrderPaymentStatus } from "../../config/constants.js"
+import { HttpError } from "../../lib/http-error.js"
+import { toObjectId } from "../../lib/object-id.js"
+import { type IOrder, OrderModel } from "./order.model.js"
 import {
   type CreateOrderInput,
   createOrderSchema,
   type TransitionOrderStatusInput,
   transitionOrderStatusSchema,
-} from "./order.schema"
+} from "./order.schema.js"
 
 function generateOrderNumber(): string {
   const year = new Date().getUTCFullYear()

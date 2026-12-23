@@ -1,16 +1,16 @@
 import assert from "node:assert/strict"
 import crypto from "node:crypto"
 
-import { COLLECTIONS } from "../src/config/constants"
-import { connectDB, disconnectDB } from "../src/config/db"
-import { categoryRepository } from "../src/modules/categories/category.repository"
-import { domainModels, syncAllIndexes } from "../src/modules"
-import { listingRepository } from "../src/modules/listings/listing.repository"
-import { orderRepository } from "../src/modules/orders/order.repository"
-import { paymentRepository } from "../src/modules/payments/payment.repository"
-import { reviewRepository } from "../src/modules/reviews/review.repository"
-import { sellerApplicationRepository } from "../src/modules/seller-applications/seller-application.repository"
-import { userRepository } from "../src/modules/users/user.repository"
+import { COLLECTIONS } from "../src/config/constants.js"
+import { connectDB, disconnectDB } from "../src/config/db.js"
+import { categoryRepository } from "../src/modules/categories/category.repository.js"
+import { domainModels, syncAllIndexes } from "../src/modules/index.js"
+import { listingRepository } from "../src/modules/listings/listing.repository.js"
+import { orderRepository } from "../src/modules/orders/order.repository.js"
+import { paymentRepository } from "../src/modules/payments/payment.repository.js"
+import { reviewRepository } from "../src/modules/reviews/review.repository.js"
+import { sellerApplicationRepository } from "../src/modules/seller-applications/seller-application.repository.js"
+import { userRepository } from "../src/modules/users/user.repository.js"
 
 async function expectThrows(
   label: string,

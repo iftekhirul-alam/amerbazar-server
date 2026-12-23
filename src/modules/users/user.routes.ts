@@ -1,17 +1,17 @@
 import { Router } from "express"
 
-import { idParamSchema, listingIdParamSchema } from "../../lib/params"
-import { requireAuth, requireRole } from "../../middlewares/auth.middleware"
-import { validate } from "../../middlewares/validate.middleware"
-import { asyncHandler } from "../../utils/async-handler"
-import { userController } from "./user.controller"
+import { idParamSchema, listingIdParamSchema } from "../../lib/params.js"
+import { requireAuth, requireRole } from "../../middlewares/auth.middleware.js"
+import { validate } from "../../middlewares/validate.middleware.js"
+import { asyncHandler } from "../../utils/async-handler.js"
+import { userController } from "./user.controller.js"
 import {
   listUsersQuerySchema,
   toggleWishlistSchema,
   updateUserBanSchema,
   updateUserProfileSchema,
   updateUserRoleSchema,
-} from "./user.schema"
+} from "./user.schema.js"
 
 export const userRoutes = Router()
 

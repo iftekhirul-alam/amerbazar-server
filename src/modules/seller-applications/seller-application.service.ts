@@ -1,17 +1,17 @@
-import { HttpError } from "../../lib/http-error"
+import { HttpError } from "../../lib/http-error.js"
 import type { AuthContextUser } from "../../types/express"
-import { buildPaginationMeta } from "../../utils/pagination"
-import { userRepository } from "../users/user.repository"
+import { buildPaginationMeta } from "../../utils/pagination.js"
+import { userRepository } from "../users/user.repository.js"
 import {
   type ISellerApplication,
   SellerApplicationModel,
-} from "./seller-application.model"
-import { sellerApplicationRepository } from "./seller-application.repository"
+} from "./seller-application.model.js"
+import { sellerApplicationRepository } from "./seller-application.repository.js"
 import type {
   ApplySellerBodyInput,
   ListSellerApplicationsQueryInput,
   ReviewSellerBodyInput,
-} from "./seller-application.schema"
+} from "./seller-application.schema.js"
 
 function serializeApplication(app: ISellerApplication, includeDocument = false) {
   return {

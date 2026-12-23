@@ -1,6 +1,6 @@
 import type { Request } from "express"
 
-import type { SellerStatus, UserRole } from "../config/constants"
+import type { SellerStatus, UserRole } from "../config/constants.js"
 
 export interface AuthContextUser {
   id: string

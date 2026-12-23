@@ -1,17 +1,23 @@
+import { toNodeHandler } from "better-auth/node"
 import cors from "cors"
 import express, { type Express, type RequestHandler } from "express"
 import helmet from "helmet"
 
-import { corsOptions } from "./middlewares/cors.middleware"
-import { errorHandler } from "./middlewares/error.middleware"
-import { notFoundHandler } from "./middlewares/not-found.middleware"
-import { apiRouter } from "./routes"
+import type { AuthInstance } from "./config/auth.js"
+import { corsOptions } from "./middlewares/cors.middleware.js"
+import { errorHandler } from "./middlewares/error.middleware.js"
+import { notFoundHandler } from "./middlewares/not-found.middleware.js"
+import { apiRouter } from "./routes/index.js"
 
 export type AppOptions = {
   /**
-   * Optional auth resolver injected before `/api` routes.
-   * Better Auth / JWT middleware plugs in here in the auth phase, and
-   * automated integration tests may inject a controlled test actor.
+   * Better Auth instance mounted at `/api/auth/*splat` (Express 5 syntax)
+   * BEFORE body parsers so request streams are never pre-consumed.
+   */
+  auth?: AuthInstance
+  /**
+   * Optional auth resolver injected before `/api` routes (Better Auth JWT/session
+   * middleware in runtime, or controlled actor in unit/integration tests).
    */
   authMiddleware?: RequestHandler
 }
@@ -25,6 +31,11 @@ export function createApp(options: AppOptions = {}): Express {
   // Security headers and CORS for the AmerBazar frontend.
   app.use(helmet())
   app.use(cors(corsOptions))
+
+  // Mount Better Auth BEFORE express.json() (required by Better Auth docs).
+  if (options.auth) {
+    app.all("/api/auth/*splat", toNodeHandler(options.auth))
+  }
 
   // Request body parsing with a safe size limit.
   app.use(express.json({ limit: "1mb" }))

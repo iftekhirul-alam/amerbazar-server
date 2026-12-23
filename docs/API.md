@@ -12,6 +12,21 @@ Base URL (local): `http://localhost:8000/api`
 
 ---
 
+## Authentication (Better Auth + JWT)
+
+Mounted at `/api/auth/*splat` (Express 5 catch-all, **before** body parsers):
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/api/auth/sign-up/email` | Register buyer (`role: "user"`) or seller (`role: "seller"` → forced `sellerStatus: "pending"` + auto `sellerApplications` doc). `admin` self-assignment blocked. Password rule: ≥6 chars, 1 uppercase, 1 lowercase. |
+| `POST` | `/api/auth/sign-in/email` | Email/password login; sets HTTP-only session cookie stored in MongoDB `session` |
+| `POST` | `/api/auth/sign-out` | Revokes session and clears cookie |
+| `GET` | `/api/auth/get-session` | Returns active session + user |
+| `GET` | `/api/auth/token` | Issues short-lived signed JWT (`JWT_EXPIRES_IN`, default `15m`) |
+| `GET` | `/api/auth/jwks` | Public JSON Web Key Set for JWT signature verification |
+
+Protected endpoints accept either `Authorization: Bearer <jwt>` (verified via `jose` against Better Auth JWKS) or the Better Auth session cookie, and always reload `role`, `sellerStatus`, and `isBanned` from MongoDB so approvals/bans take effect immediately.
+
 ## Health
 
 | Method | Path | Auth | Description |

@@ -4,12 +4,12 @@ import {
   idParamSchema,
   listingIdParamSchema,
   sellerIdParamSchema,
-} from "../../lib/params"
-import { requireAuth } from "../../middlewares/auth.middleware"
-import { validate } from "../../middlewares/validate.middleware"
-import { asyncHandler } from "../../utils/async-handler"
-import { reviewController } from "./review.controller"
-import { createReviewBodySchema } from "./review.schema"
+} from "../../lib/params.js"
+import { requireAuth } from "../../middlewares/auth.middleware.js"
+import { validate } from "../../middlewares/validate.middleware.js"
+import { asyncHandler } from "../../utils/async-handler.js"
+import { reviewController } from "./review.controller.js"
+import { createReviewBodySchema } from "./review.schema.js"
 
 export const reviewRoutes = Router()
 

@@ -1,19 +1,19 @@
 import { Router } from "express"
 
-import { idParamSchema } from "../../lib/params"
+import { idParamSchema } from "../../lib/params.js"
 import {
   requireApprovedSeller,
   requireAuth,
   requireRole,
-} from "../../middlewares/auth.middleware"
-import { validate } from "../../middlewares/validate.middleware"
-import { asyncHandler } from "../../utils/async-handler"
-import { orderController } from "./order.controller"
+} from "../../middlewares/auth.middleware.js"
+import { validate } from "../../middlewares/validate.middleware.js"
+import { asyncHandler } from "../../utils/async-handler.js"
+import { orderController } from "./order.controller.js"
 import {
   listOrdersQuerySchema,
   orderActionNoteSchema,
   placeOrderBodySchema,
-} from "./order.schema"
+} from "./order.schema.js"
 
 export const orderRoutes = Router()
 

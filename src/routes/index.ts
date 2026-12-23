@@ -1,14 +1,14 @@
 import { Router } from "express"
 
-import { categoryRoutes } from "../modules/categories/category.routes"
-import { dashboardRoutes } from "../modules/dashboard/dashboard.routes"
-import { healthRoutes } from "../modules/health/health.routes"
-import { listingRoutes } from "../modules/listings/listing.routes"
-import { orderRoutes } from "../modules/orders/order.routes"
-import { paymentRoutes } from "../modules/payments/payment.routes"
-import { reviewRoutes } from "../modules/reviews/review.routes"
-import { sellerApplicationRoutes } from "../modules/seller-applications/seller-application.routes"
-import { userRoutes } from "../modules/users/user.routes"
+import { categoryRoutes } from "../modules/categories/category.routes.js"
+import { dashboardRoutes } from "../modules/dashboard/dashboard.routes.js"
+import { healthRoutes } from "../modules/health/health.routes.js"
+import { listingRoutes } from "../modules/listings/listing.routes.js"
+import { orderRoutes } from "../modules/orders/order.routes.js"
+import { paymentRoutes } from "../modules/payments/payment.routes.js"
+import { reviewRoutes } from "../modules/reviews/review.routes.js"
+import { sellerApplicationRoutes } from "../modules/seller-applications/seller-application.routes.js"
+import { userRoutes } from "../modules/users/user.routes.js"
 
 export const apiRouter = Router()
 

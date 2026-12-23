@@ -1,17 +1,17 @@
 import type { Types } from "mongoose"
 
-import type { SellerApplicationStatus } from "../../config/constants"
-import { toObjectId } from "../../lib/object-id"
+import type { SellerApplicationStatus } from "../../config/constants.js"
+import { toObjectId } from "../../lib/object-id.js"
 import {
   type ISellerApplication,
   SellerApplicationModel,
-} from "./seller-application.model"
+} from "./seller-application.model.js"
 import {
   type CreateSellerApplicationInput,
   createSellerApplicationSchema,
   type ReviewSellerApplicationInput,
   reviewSellerApplicationSchema,
-} from "./seller-application.schema"
+} from "./seller-application.schema.js"
 
 export const sellerApplicationRepository = {
   async create(
