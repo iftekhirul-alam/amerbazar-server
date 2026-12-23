@@ -1,0 +1,34 @@
+{
+  "name": "amerbazar-server",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 8000",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "make-admin": "tsx --env-file=.env.local scripts/make-admin.ts"
+  },
+  "dependencies": {
+    "@better-auth/mongo-adapter": "^1.7.30",
+    "better-auth": "^1.7.30",
+    "mongodb": "^7.10.0",
+    "mongoose": "^9.13.4",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stripe": "^23.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
