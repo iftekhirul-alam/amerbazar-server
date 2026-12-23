@@ -1,0 +1,192 @@
+import { HttpError } from "../../lib/http-error"
+import { toObjectId } from "../../lib/object-id"
+import type { AuthContextUser } from "../../types/express"
+import { buildPaginationMeta } from "../../utils/pagination"
+import { listingRepository } from "../listings/listing.repository"
+import { type IOrder, OrderModel } from "./order.model"
+import { orderRepository } from "./order.repository"
+import type {
+  ListOrdersQueryInput,
+  PlaceOrderBodyInput,
+} from "./order.schema"
+
+function serializeOrder(order: IOrder) {
+  return {
+    id: String(order._id),
+    orderNumber: order.orderNumber,
+    buyerId: String(order.buyerId),
+    sellerId: String(order.sellerId),
+    listingId: String(order.listingId),
+    listingSnapshot: order.listingSnapshot,
+    amount: order.amount,
+    currency: order.currency,
+    status: order.status,
+    paymentStatus: order.paymentStatus,
+    shippingAddress: order.shippingAddress,
+    timeline: order.timeline.map((entry) => ({
+      status: entry.status,
+      at: entry.at,
+      by: entry.by ? String(entry.by) : null,
+      note: entry.note ?? "",
+    })),
+    cancelledAt: order.cancelledAt,
+    refundedAt: order.refundedAt,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+  }
+}
+
+export const orderService = {
+  /**
+   * Creates an order with server-derived price/seller and atomically reserves
+   * the unique pre-owned listing so concurrent buyers cannot double-purchase.
+   */
+  async placeOrder(buyer: AuthContextUser, input: PlaceOrderBodyInput) {
+    const listing = await listingRepository.findById(input.listingId)
+    if (!listing || listing.status !== "active") {
+      throw new HttpError(404, "Active listing not found")
+    }
+
+    if (String(listing.sellerId) === buyer.id) {
+      throw new HttpError(400, "Buyers cannot purchase their own listing")
+    }
+
+    const order = await orderRepository.create({
+      buyerId: buyer.id,
+      sellerId: String(listing.sellerId),
+      listingId: String(listing._id),
+      listingSnapshot: {
+        title: listing.title,
+        image: listing.images[0] ?? "",
+        price: listing.price,
+        condition: listing.condition,
+      },
+      amount: listing.price,
+      currency: listing.currency,
+      shippingAddress: input.shippingAddress,
+    })
+
+    const reserved = await listingRepository.reserveListing(
+      listing._id,
+      buyer.id,
+      order._id
+    )
+    if (!reserved) {
+      await orderRepository.deleteById(order._id)
+      throw new HttpError(409, "Listing is currently reserved by another buyer")
+    }
+
+    return serializeOrder(order)
+  },
+
+  async getById(actor: AuthContextUser, orderId: string) {
+    const order = await orderRepository.findById(orderId)
+    if (!order) throw new HttpError(404, "Order not found")
+
+    const isBuyer = String(order.buyerId) === actor.id
+    const isSeller = String(order.sellerId) === actor.id
+    if (!isBuyer && !isSeller && actor.role !== "admin") {
+      throw new HttpError(403, "You do not have access to this order")
+    }
+
+    return serializeOrder(order)
+  },
+
+  async list(
+    filter: Record<string, unknown>,
+    query: ListOrdersQueryInput
+  ) {
+    if (query.status) filter.status = query.status
+    if (query.paymentStatus) filter.paymentStatus = query.paymentStatus
+
+    const skip = (query.page - 1) * query.limit
+    const [items, total] = await Promise.all([
+      OrderModel.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(query.limit)
+        .lean<IOrder[]>()
+        .exec(),
+      OrderModel.countDocuments(filter).exec(),
+    ])
+
+    return {
+      items: items.map(serializeOrder),
+      meta: buildPaginationMeta(query.page, query.limit, total),
+    }
+  },
+
+  async listForBuyer(buyerId: string, query: ListOrdersQueryInput) {
+    return this.list({ buyerId: toObjectId(buyerId, "buyerId") }, query)
+  },
+
+  async listForSeller(sellerId: string, query: ListOrdersQueryInput) {
+    return this.list({ sellerId: toObjectId(sellerId, "sellerId") }, query)
+  },
+
+  async listAdmin(query: ListOrdersQueryInput) {
+    return this.list({}, query)
+  },
+
+  async markShipped(actor: AuthContextUser, orderId: string, note = "") {
+    const order = await orderRepository.findById(orderId)
+    if (!order) throw new HttpError(404, "Order not found")
+
+    if (String(order.sellerId) !== actor.id && actor.role !== "admin") {
+      throw new HttpError(403, "Only the seller or admin may mark shipped")
+    }
+    if (order.status !== "confirmed" || order.paymentStatus !== "paid") {
+      throw new HttpError(409, "Only paid, confirmed orders can be shipped")
+    }
+
+    const updated = await orderRepository.transitionStatus(orderId, {
+      status: "shipped",
+      by: actor.id,
+      note: note || "Order shipped by seller",
+    })
+    return serializeOrder(updated!)
+  },
+
+  async markDelivered(actor: AuthContextUser, orderId: string, note = "") {
+    const order = await orderRepository.findById(orderId)
+    if (!order) throw new HttpError(404, "Order not found")
+
+    if (String(order.buyerId) !== actor.id && actor.role !== "admin") {
+      throw new HttpError(403, "Only the buyer or admin may confirm delivery")
+    }
+    if (order.status !== "shipped") {
+      throw new HttpError(409, "Only shipped orders can be marked delivered")
+    }
+
+    const updated = await orderRepository.transitionStatus(orderId, {
+      status: "delivered",
+      by: actor.id,
+      note: note || "Delivery confirmed",
+    })
+    return serializeOrder(updated!)
+  },
+
+  async cancel(actor: AuthContextUser, orderId: string, note = "") {
+    const order = await orderRepository.findById(orderId)
+    if (!order) throw new HttpError(404, "Order not found")
+
+    const isBuyer = String(order.buyerId) === actor.id
+    if (!isBuyer && actor.role !== "admin") {
+      throw new HttpError(403, "Only the buyer or admin may cancel this order")
+    }
+    if (order.status !== "pending" || order.paymentStatus !== "unpaid") {
+      throw new HttpError(
+        409,
+        "Only pending, unpaid orders can be cancelled directly"
+      )
+    }
+
+    const updated = await orderRepository.transitionStatus(orderId, {
+      status: "cancelled",
+      by: actor.id,
+      note: note || "Order cancelled",
+    })
+    await listingRepository.releaseReservation(order.listingId, order._id)
+    return serializeOrder(updated!)
+  },
+}

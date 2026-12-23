@@ -21,5 +21,19 @@ export const updatePaymentStatusSchema = z.object({
   gatewayResponse: z.record(z.string(), z.unknown()).optional(),
 })
 
+import { paginationSchema } from "../../lib/validation"
+
+export const initiatePaymentBodySchema = z.object({
+  orderId: objectIdSchema,
+  method: z.enum(PAYMENT_METHODS),
+})
+
+export const listPaymentsQuerySchema = paginationSchema.extend({
+  status: z.enum(PAYMENT_STATUSES).optional(),
+  method: z.enum(PAYMENT_METHODS).optional(),
+})
+
 export type CreatePaymentInput = z.infer<typeof createPaymentSchema>
+export type InitiatePaymentBodyInput = z.infer<typeof initiatePaymentBodySchema>
+export type ListPaymentsQueryInput = z.infer<typeof listPaymentsQuerySchema>
 export type UpdatePaymentStatusInput = z.infer<typeof updatePaymentStatusSchema>

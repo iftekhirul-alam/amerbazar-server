@@ -57,6 +57,17 @@ export const listingQuerySchema = paginationSchema.extend({
     .default("newest"),
 })
 
+export const moderateListingSchema = z.object({
+  status: z.enum(["active", "rejected"] as const),
+  rejectionReason: z.string().trim().max(400).optional(),
+})
+
+export const featureListingSchema = z.object({
+  isFeatured: z.boolean(),
+})
+
 export type CreateListingInput = z.infer<typeof createListingSchema>
 export type UpdateListingInput = z.infer<typeof updateListingSchema>
 export type ListingQueryInput = z.infer<typeof listingQuerySchema>
+export type ModerateListingInput = z.infer<typeof moderateListingSchema>
+export type FeatureListingInput = z.infer<typeof featureListingSchema>

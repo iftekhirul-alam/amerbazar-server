@@ -19,7 +19,7 @@ Independent Express.js + TypeScript backend API for **AmerBazar (আমার �
 
 Foundation and MongoDB database layer complete: Express server, validated environment config, security middleware, CORS, centralized error handling (including Mongoose validation, cast, and duplicate-key errors), health-check endpoint with DB status, and 7 Mongoose domain modules with indexes, Zod schemas, and repositories.
 
-API routes for auth, listings, categories, orders, payments, reviews, and the AI assistant will be added step by step in later phases.
+See [docs/API.md](./docs/API.md) for the complete REST API reference covering `/api/health`, `/api/users`, `/api/categories`, `/api/listings`, `/api/orders`, `/api/payments`, `/api/reviews`, `/api/seller-applications`, and `/api/dashboard`.
 
 ## Getting Started
 
@@ -68,6 +68,7 @@ See `src/config/constants.ts` for the canonical registry and `scripts/verify-db.
 | `npm run lint` | Run ESLint over the repository |
 | `npm run lint:fix` | Run ESLint and auto-fix fixable issues |
 | `npm run db:verify` | Connect to MongoDB, sync indexes, run CRUD/constraint tests, and clean up test docs |
+| `npm run api:verify` | Run end-to-end HTTP tests across all 8 REST API modules and clean up test docs |
 
 ## API
 

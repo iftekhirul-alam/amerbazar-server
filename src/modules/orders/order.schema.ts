@@ -40,7 +40,26 @@ export const transitionOrderStatusSchema = z.object({
   note: z.string().trim().max(300).optional(),
 })
 
+import { ORDER_PAYMENT_STATUSES } from "../../config/constants"
+import { paginationSchema } from "../../lib/validation"
+
+export const placeOrderBodySchema = z.object({
+  listingId: objectIdSchema,
+  shippingAddress: shippingAddressSchema,
+})
+
+export const listOrdersQuerySchema = paginationSchema.extend({
+  status: z.enum(ORDER_STATUSES).optional(),
+  paymentStatus: z.enum(ORDER_PAYMENT_STATUSES).optional(),
+})
+
+export const orderActionNoteSchema = z.object({
+  note: z.string().trim().max(300).optional(),
+})
+
 export type CreateOrderInput = z.infer<typeof createOrderSchema>
+export type PlaceOrderBodyInput = z.infer<typeof placeOrderBodySchema>
+export type ListOrdersQueryInput = z.infer<typeof listOrdersQuerySchema>
 export type TransitionOrderStatusInput = z.infer<
   typeof transitionOrderStatusSchema
 >

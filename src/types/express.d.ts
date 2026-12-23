@@ -1,0 +1,24 @@
+import type { Request } from "express"
+
+import type { SellerStatus, UserRole } from "../config/constants"
+
+export interface AuthContextUser {
+  id: string
+  role: UserRole
+  sellerStatus: SellerStatus
+  isBanned: boolean
+  email?: string
+  name?: string
+}
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: AuthContextUser
+    }
+  }
+}
+
+export function getAuthUser(req: Request): AuthContextUser | undefined {
+  return req.user
+}

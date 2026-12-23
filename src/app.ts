@@ -1,5 +1,5 @@
 import cors from "cors"
-import express, { type Express } from "express"
+import express, { type Express, type RequestHandler } from "express"
 import helmet from "helmet"
 
 import { corsOptions } from "./middlewares/cors.middleware"
@@ -7,7 +7,16 @@ import { errorHandler } from "./middlewares/error.middleware"
 import { notFoundHandler } from "./middlewares/not-found.middleware"
 import { apiRouter } from "./routes"
 
-export function createApp(): Express {
+export type AppOptions = {
+  /**
+   * Optional auth resolver injected before `/api` routes.
+   * Better Auth / JWT middleware plugs in here in the auth phase, and
+   * automated integration tests may inject a controlled test actor.
+   */
+  authMiddleware?: RequestHandler
+}
+
+export function createApp(options: AppOptions = {}): Express {
   const app = express()
 
   app.disable("x-powered-by")
@@ -20,6 +29,10 @@ export function createApp(): Express {
   // Request body parsing with a safe size limit.
   app.use(express.json({ limit: "1mb" }))
   app.use(express.urlencoded({ extended: true, limit: "1mb" }))
+
+  if (options.authMiddleware) {
+    app.use("/api", options.authMiddleware)
+  }
 
   // API routes.
   app.use("/api", apiRouter)
