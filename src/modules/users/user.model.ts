@@ -152,7 +152,7 @@ const userSchema = new Schema<IUser>(
 )
 
 // Indexes
-userSchema.index({ email: 1 }, { unique: true, name: "users_email_unique" })
+userSchema.index({ email: 1 }, { unique: true, name: "users_email_uidx" })
 userSchema.index({ role: 1 }, { name: "users_role_idx" })
 userSchema.index(
   { role: 1, sellerStatus: 1 },

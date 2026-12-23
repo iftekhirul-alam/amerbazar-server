@@ -1,5 +1,5 @@
 import { HttpError } from "../../lib/http-error.js"
-import type { AuthContextUser } from "../../types/express"
+import type { AuthContextUser } from "../../types/express.js"
 import { buildPaginationMeta } from "../../utils/pagination.js"
 import { userRepository } from "../users/user.repository.js"
 import {

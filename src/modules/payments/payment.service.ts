@@ -1,7 +1,7 @@
 import crypto from "node:crypto"
 
 import { HttpError } from "../../lib/http-error.js"
-import type { AuthContextUser } from "../../types/express"
+import type { AuthContextUser } from "../../types/express.js"
 import { buildPaginationMeta } from "../../utils/pagination.js"
 import { listingRepository } from "../listings/listing.repository.js"
 import { orderRepository } from "../orders/order.repository.js"

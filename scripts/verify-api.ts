@@ -13,7 +13,7 @@ import { PaymentModel } from "../src/modules/payments/payment.model.js"
 import { ReviewModel } from "../src/modules/reviews/review.model.js"
 import { SellerApplicationModel } from "../src/modules/seller-applications/seller-application.model.js"
 import { UserModel } from "../src/modules/users/user.model.js"
-import type { AuthContextUser } from "../src/types/express"
+import type { AuthContextUser } from "../src/types/express.js"
 
 async function jsonReq(
   baseUrl: string,

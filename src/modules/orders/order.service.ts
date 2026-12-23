@@ -1,6 +1,6 @@
 import { HttpError } from "../../lib/http-error.js"
 import { toObjectId } from "../../lib/object-id.js"
-import type { AuthContextUser } from "../../types/express"
+import type { AuthContextUser } from "../../types/express.js"
 import { buildPaginationMeta } from "../../utils/pagination.js"
 import { listingRepository } from "../listings/listing.repository.js"
 import { type IOrder, OrderModel } from "./order.model.js"

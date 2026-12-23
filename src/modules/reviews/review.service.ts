@@ -1,5 +1,5 @@
 import { HttpError } from "../../lib/http-error.js"
-import type { AuthContextUser } from "../../types/express"
+import type { AuthContextUser } from "../../types/express.js"
 import { listingRepository } from "../listings/listing.repository.js"
 import { orderRepository } from "../orders/order.repository.js"
 import { userRepository } from "../users/user.repository.js"

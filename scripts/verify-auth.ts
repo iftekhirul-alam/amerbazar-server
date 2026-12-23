@@ -40,6 +40,9 @@ async function reqJson(
   if (init.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json")
   }
+  if (!headers.has("Origin")) {
+    headers.set("Origin", "http://localhost:3000")
+  }
   const response = await fetch(`${baseUrl}${path}`, { ...init, headers })
   const payload = (await response.json().catch(() => null)) as Record<
     string,
@@ -78,7 +81,19 @@ async function run() {
   let createdListingId = ""
 
   try {
-    // 1. Password validation (weak passwords must be rejected)
+    // 1. Untrusted Origin blocked by CORS/CSRF (403)
+    const badOrigin = await reqJson(baseUrl, "/api/auth/sign-up/email", {
+      method: "POST",
+      headers: { Origin: "https://evil.example" },
+      body: JSON.stringify({
+        name: "Evil Origin",
+        email: buyerEmail,
+        password: strongPassword,
+      }),
+    })
+    assert.equal(badOrigin.status, 403, "Untrusted origin must be rejected")
+
+    // 2. Password validation (weak passwords must be rejected)
     const shortPw = await reqJson(baseUrl, "/api/auth/sign-up/email", {
       method: "POST",
       body: JSON.stringify({
@@ -314,7 +329,7 @@ async function run() {
 
     console.log("\nAll Better Auth, JWT, RBAC & ownership tests passed!")
   } finally {
-    server.close()
+    await new Promise<void>((resolve) => server.close(() => resolve()))
     if (createdListingId) await ListingModel.findByIdAndDelete(createdListingId).exec()
     if (categoryId) await CategoryModel.findByIdAndDelete(categoryId).exec()
 

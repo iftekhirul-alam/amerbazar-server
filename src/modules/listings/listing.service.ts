@@ -2,7 +2,7 @@ import type { SortOrder } from "mongoose"
 
 import { HttpError } from "../../lib/http-error.js"
 import { toObjectId } from "../../lib/object-id.js"
-import type { AuthContextUser } from "../../types/express"
+import type { AuthContextUser } from "../../types/express.js"
 import { buildPaginationMeta, escapeRegex } from "../../utils/pagination.js"
 import { categoryRepository } from "../categories/category.repository.js"
 import { OrderModel } from "../orders/order.model.js"
