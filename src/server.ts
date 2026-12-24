@@ -1,4 +1,4 @@
-import { createApp } from "./app.js"
+import { createApp } from "./express-app.js"
 import { getAuth, type AuthInstance } from "./config/auth.js"
 import { connectDB, disconnectDB } from "./config/db.js"
 import { env } from "./config/env.js"

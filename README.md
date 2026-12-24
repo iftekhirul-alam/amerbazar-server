@@ -35,14 +35,14 @@ Copy `.env.example` to `.env.local` (preferred) or `.env`. Both files are git-ig
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `NODE_ENV` | No | `development` | `development`, `test`, or `production` (`Secure` cookies enabled in `production`) |
-| `PORT` | No | `8000` | HTTP port (platforms like Render inject this automatically) |
-| `CLIENT_ORIGINS` | Yes | `http://localhost:3000` | Comma-separated allowed browser origins (no trailing slash) |
+| `NODE_ENV` | No | `development` | `development`, `test`, or `production` (`Secure` cookies enabled in `production`; Vercel sets `production` automatically) |
+| `PORT` | No | `8000` | Port for the standalone server (`src/server.ts`); ignored by Vercel Functions |
+| `CLIENT_ORIGINS` | Yes | `http://localhost:3000` | Comma-separated allowed browser origins (no trailing slash). On Vercel with the frontend proxy, set this to the frontend origin |
 | `CLIENT_URL` | No | First `CLIENT_ORIGINS` | Frontend base URL for Stripe redirects and email CTA links |
 | `MONGODB_URI` | Yes | — | MongoDB Atlas or local URI (`mongodb://` or `mongodb+srv://`) |
 | `MONGODB_DB` | No | `amerbazar` | Target database name |
 | `BETTER_AUTH_SECRET` | Yes | — | Random secret (min 32 chars) |
-| `BETTER_AUTH_URL` | Yes | `http://localhost:8000` | Auth server base URL (matches frontend origin when proxied via Next.js rewrites) |
+| `BETTER_AUTH_URL` | Yes | `http://localhost:8000` | Auth/JWT base URL. On Vercel with the frontend `/api/*` proxy, set this to the **frontend** origin (`https://<frontend>.vercel.app`) so session cookies stay first-party |
 | `JWT_EXPIRES_IN` | No | `15m` | Short-lived JWT TTL |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | No | — | Optional Google OAuth credentials |
 | `STRIPE_SECRET_KEY` | Required for Stripe | — | Stripe secret key (`sk_test_...` / `sk_live_...`, backend only) |
@@ -69,28 +69,35 @@ Copy `.env.example` to `.env.local` (preferred) or `.env`. Both files are git-ig
 | `npm run assistant:verify` | Test AI intent parsing, validation, approved-only grounding, and anti-fabrication filter |
 | `npm run features:verify` | Test email dispatch, notifications, PDF receipt generation & RBAC, featured toggle, and buyer–seller messaging |
 
-## Deployment Instructions (Render — Recommended)
+## Deployment Instructions (Vercel — Recommended)
 
-Because `amerbazar-server` runs a standalone Express server (`dist/server.js`), **Render** (or Railway / Fly.io) is the recommended host. *(Note: Deploying directly to Vercel Functions requires adding a serverless entry wrapper and `vercel.json`, which is not included.)*
+`amerbazar-server` is ready to run as a Vercel Function. Vercel auto-detects the Express app and uses `src/index.ts` as the serverless entrypoint: it connects to MongoDB, builds the Better Auth instance, and creates the Express app once per warm function instance, then reuses them for later requests. No `vercel.json` or custom build settings are required (`npm run build` runs `tsc` automatically).
 
 1. Push **`amerbazar-server`** independently to GitHub.
-2. Create a new **Web Service** on **Render**:
-   - **Runtime:** Node (`>= 20`)
-   - **Build Command:** `npm ci && npm run build`
-   - **Start Command:** `npm start`
-   - **Health Check Path:** `/api/health`
-3. Set all environment variables from `.env.vercel.example` in **Render → Environment**:
-   - `NODE_ENV=production`
-   - `CLIENT_ORIGINS=https://<your-frontend-domain>.vercel.app`
-   - `CLIENT_URL=https://<your-frontend-domain>.vercel.app`
-   - `BETTER_AUTH_URL=https://<your-frontend-domain>.vercel.app` *(when frontend proxies `/api/*` via `API_PROXY_TARGET` so cookies stay first-party)*
-   - Rotate and set fresh `MONGODB_URI`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `GEMINI_API_KEY`, and `RESEND_API_KEY`.
-4. In **MongoDB Atlas → Network Access**, allow Render's outbound IPs (or `0.0.0.0/0` temporarily for initial verification).
-5. In **Stripe Dashboard → Developers → Webhooks**, add endpoint:
-   `https://<your-render-service>.onrender.com/api/payments/stripe/webhook`
-   Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`.
-   Paste the signing secret into `STRIPE_WEBHOOK_SECRET` and redeploy.
-6. Verify `GET https://<your-render-service>.onrender.com/api/health` returns `200 OK` with database `"connected"`.
+2. In Vercel, choose **Add New → Project** and import this repository as its own project (Root Directory `./`; Framework Preset **Express** is detected automatically).
+3. In **Project → Settings → Environment Variables**, add the variables from [`.env.vercel.example`](./.env.vercel.example) (at least for **Production**):
+   - `MONGODB_URI`, `MONGODB_DB`
+   - `BETTER_AUTH_SECRET` (32+ random characters, freshly generated), `JWT_EXPIRES_IN`
+   - `BETTER_AUTH_URL=https://<your-frontend>.vercel.app`
+   - `CLIENT_ORIGINS=https://<your-frontend>.vercel.app`
+   - `CLIENT_URL=https://<your-frontend>.vercel.app`
+   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
+   - `GEMINI_API_KEY`, `GEMINI_MODEL`
+   - optionally `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`
+4. In **MongoDB Atlas → Network Access**, allow Vercel's outbound IPs (`0.0.0.0/0` unless your Atlas plan supports Static IPs / Vercel Secure Compute).
+5. Deploy, then verify `GET https://<your-backend>.vercel.app/api/health` returns `200 OK` with `"database":"connected"`.
+6. In **Stripe Dashboard → Developers → Webhooks**, add endpoint `https://<your-backend>.vercel.app/api/payments/stripe/webhook` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`. Put its signing secret in `STRIPE_WEBHOOK_SECRET` and redeploy.
+7. In the **`amerbazar` frontend** Vercel project, set `API_PROXY_TARGET=https://<your-backend>.vercel.app` and `NEXT_PUBLIC_API_URL=https://<your-frontend>.vercel.app`, then redeploy the frontend (both values are read during `next build`).
+
+### Why `BETTER_AUTH_URL` points to the frontend
+
+The browser and Server Components reach this API through the frontend's `/api/*` rewrite, so Better Auth session cookies are first-party on the frontend domain. Set `BETTER_AUTH_URL`, `CLIENT_URL`, and `CLIENT_ORIGINS` to the **frontend origin**, not the backend domain. Google OAuth (if enabled) therefore uses `https://<your-frontend>.vercel.app/api/auth/callback/google` as its redirect URI.
+
+Preview deployments get a new frontend origin per deployment; either point Preview-scope variables at a fixed staging frontend or test authentication on Production. If Deployment Protection is enabled on the backend project, make sure the frontend rewrite can reach it (Production deployments are public by default).
+
+### Alternative: standalone Node host (Render, Railway, Docker)
+
+The standalone server still lives in `src/server.ts` → `dist/server.js`. Use `npm ci && npm run build` as the build command, `npm start` as the start command, and `/api/health` as the health check path. Set the same variables as above (`NODE_ENV=production`; Render injects `PORT`).
 
 ## Test Credentials (Placeholders — Rotate & Configure Before Production)
 
@@ -107,9 +114,9 @@ No hardcoded passwords exist in the database or codebase. Provision test account
 - **Secret hygiene:** `.env.example` uses placeholders only, and the earlier local commits that accidentally contained real values were squashed before pushing (none were pushed to GitHub). Still, rotate any keys previously shared outside `.env` (`MONGODB_URI`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `GEMINI_API_KEY`) before production launch.
 - **Unimplemented optional endpoints:** Server-side ImgBB image upload proxy (`POST /api/uploads`), `GET /api/reviews/me`, and admin `GET /api/reviews` are not implemented yet.
 - **Email delivery:** `RESEND_API_KEY` is currently unset locally, so emails record `emailStatus: "skipped"`.
-- **Rate limiting:** `/api/assistant/chat` uses an in-memory rate limiter (`20 req/min`); multi-instance production deployments should use a shared Redis store.
+- **Rate limiting:** `/api/assistant/chat` uses an in-memory rate limiter (`20 req/min`) keyed by user ID (or client IP for unauthenticated requests). On Vercel each warm function instance keeps its own counters, so limits are per instance; use a shared Redis store if you need a strict global limit.
 - **PDF Unicode:** The dependency-free PDF 1.4 receipt generator renders ASCII WinAnsi (`BDT ` instead of `৳`); Bangla item titles in PDFs require embedding a Bengali TTF font.
-- **Live deployment check:** `https://amerbazar-server.vercel.app/api/health` returned `404` during the latest audit — production connectivity must be verified once deployed.
+- **Deployment verification:** After deploying, confirm `GET https://<your-backend>.vercel.app/api/health` returns `200` with `"database":"connected"`, then smoke-test sign-up/sign-in, listings, checkout, and the assistant through the frontend domain. Vercel Functions connect to MongoDB on cold starts; `src/index.ts` reuses one connection per warm instance.
 
 ## Git Commit Summary (Major Milestones)
 

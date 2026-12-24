@@ -12,6 +12,7 @@
 # env files (keep examples tracked)
 .env*
 !.env.example
+!.env.vercel.example
 
 # logs
 npm-debug.log*

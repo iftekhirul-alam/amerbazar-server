@@ -4,6 +4,13 @@ import { env } from "./env.js"
 
 let connectPromise: Promise<typeof mongoose> | null = null
 
+// If the database connection drops (for example, an idle Vercel Function is
+// resumed after its MongoDB socket was closed), forget the resolved promise so
+// the next request opens a fresh connection instead of reusing a dead one.
+mongoose.connection.on("disconnected", () => {
+  connectPromise = null
+})
+
 export type DbHealthStatus =
   | "connected"
   | "connecting"
@@ -26,7 +33,7 @@ export async function connectDB(uriOverride?: string): Promise<typeof mongoose> 
   const uri = uriOverride ?? env.mongodbUri
   if (!uri) {
     throw new Error(
-      "MONGODB_URI is required to connect to MongoDB. Set it in .env.local."
+      "MONGODB_URI is required to connect to MongoDB. Set it in .env.local or in the deployment environment variables."
     )
   }
 

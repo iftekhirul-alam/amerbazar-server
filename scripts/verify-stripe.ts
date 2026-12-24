@@ -3,7 +3,7 @@ import crypto from "node:crypto"
 import http from "node:http"
 import type { AddressInfo } from "node:net"
 
-import { createApp } from "../src/app.js"
+import { createApp } from "../src/express-app.js"
 import { connectDB, disconnectDB } from "../src/config/db.js"
 import { syncAllIndexes } from "../src/modules/index.js"
 import { CategoryModel } from "../src/modules/categories/category.model.js"

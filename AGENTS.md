@@ -91,8 +91,8 @@ This repository is **AmerBazar-Server** (Express.js + TypeScript + MongoDB). It 
 
 ```bash
 npm run dev        # tsx watch src/server.ts (port 8000)
-npm run build      # tsc -> dist/
-npm start          # node dist/server.js
+npm run build      # tsc -> dist/ (also run automatically by the Vercel build)
+npm start          # node dist/server.js (standalone server)
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint .
 npm run lint:fix   # eslint . --fix
@@ -106,7 +106,10 @@ npm run lint:fix   # eslint . --fix
 - `src/routes/` — mounts module routers under `/api`.
 - `src/lib/` — shared framework-free helpers (`HttpError`, response helpers).
 - `src/utils/` — small utilities (`asyncHandler`, pagination, etc.).
-- `src/app.ts` — Express app wiring; `src/server.ts` — server bootstrap only.
+- `src/express-app.ts` — Express app factory (`createApp`: middleware + routes).
+- `src/index.ts` — Vercel Function entrypoint (lazy MongoDB/Auth/app initialization, reused across warm invocations).
+- `src/server.ts` — standalone HTTP server bootstrap (`npm run dev` / `npm start` on Render, Docker, or local machines).
+- Vercel's Express preset selects `src/index.ts` by filename + its direct `"express"` import. Keep that filename and import line intact.
 - Use relative imports (not path aliases) so the compiled `dist/` output runs directly under Node.
 - All API responses use `{ data }` for success and `{ error: { message, issues? } }` for failures.
 - Use `asyncHandler` for async route handlers and throw `HttpError` for expected failures.
@@ -119,4 +122,4 @@ npm run lint:fix   # eslint . --fix
 - Centralized 404 and error handling.
 - `GET /api/health` liveness endpoint.
 - Environment validation fails fast with a clear message on misconfiguration.
-- Planned phases: MongoDB connection → Better Auth/JWT RBAC → marketplace modules → payments → Gemini assistant → deployment.
+- Deployments: `src/index.ts` runs on Vercel Functions (Express preset, zero config); `src/server.ts` remains the standalone server for local dev and container hosts.
