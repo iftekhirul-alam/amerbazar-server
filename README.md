@@ -104,7 +104,7 @@ No hardcoded passwords exist in the database or codebase. Provision test account
 
 ## Known Security & Completeness Notes
 
-- **Secret rotation required:** Previous commits in this repository included real values in `.env.example` (`MONGODB_URI`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `GEMINI_API_KEY`). `.env.example` has now been scrubbed to placeholders, **but every exposed key must be rotated** in Atlas / Google / Stripe / AI Studio before production launch.
+- **Secret hygiene:** `.env.example` uses placeholders only, and the earlier local commits that accidentally contained real values were squashed before pushing (none were pushed to GitHub). Still, rotate any keys previously shared outside `.env` (`MONGODB_URI`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `GEMINI_API_KEY`) before production launch.
 - **Unimplemented optional endpoints:** Server-side ImgBB image upload proxy (`POST /api/uploads`), `GET /api/reviews/me`, and admin `GET /api/reviews` are not implemented yet.
 - **Email delivery:** `RESEND_API_KEY` is currently unset locally, so emails record `emailStatus: "skipped"`.
 - **Rate limiting:** `/api/assistant/chat` uses an in-memory rate limiter (`20 req/min`); multi-instance production deployments should use a shared Redis store.
@@ -118,6 +118,4 @@ No hardcoded passwords exist in the database or codebase. Provision test account
 - `33ba94d` — MongoDB/Mongoose layer, core schemas, indexes, repositories
 - `20226cc` — REST API modules, RBAC guards, analytics, and `docs/API.md`
 - `7d52b32` / `df3facf` — Better Auth MongoDB integration, JWT/JWKS, RBAC middleware
-- `5bb20ba` — Stripe Checkout, raw-body HMAC webhooks, refunds, and payment history
-- `a0884af` — Google Gemini AI shopping assistant grounded in approved listings
-- `8210a8c` — Email/in-app notifications, binary PDF receipts, and buyer–seller messaging
+- `07f55f3` — Stripe Checkout, webhooks, refunds, Gemini AI assistant, notifications, PDF receipts, messaging, and catalog seed
