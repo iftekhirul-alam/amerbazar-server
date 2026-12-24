@@ -1,13 +1,23 @@
 import { toNodeHandler } from "better-auth/node"
 import cors from "cors"
 import express, { type Express, type Request, type RequestHandler } from "express"
-import helmet from "helmet"
+import * as helmetModule from "helmet"
 
 import type { AuthInstance } from "./config/auth.js"
 import { corsOptions } from "./middlewares/cors.middleware.js"
 import { errorHandler } from "./middlewares/error.middleware.js"
 import { notFoundHandler } from "./middlewares/not-found.middleware.js"
 import { apiRouter } from "./routes/index.js"
+
+type HelmetFactory = (options?: Record<string, unknown>) => RequestHandler
+
+// `helmet` ships CJS and ESM builds whose default-export typings differ across
+// resolvers. Vercel's Node builder type-checked it as a non-callable namespace
+// with a plain default import, so resolve the callable factory defensively.
+const helmet = (
+  (helmetModule as unknown as { default?: HelmetFactory }).default ??
+  helmetModule
+) as unknown as HelmetFactory
 
 export type AppOptions = {
   /**
