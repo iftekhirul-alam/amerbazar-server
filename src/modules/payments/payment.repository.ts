@@ -34,6 +34,12 @@ export const paymentRepository = {
       .exec()
   },
 
+  async findByStripeSessionId(sessionId: string): Promise<IPayment | null> {
+    return PaymentModel.findOne({ stripeSessionId: sessionId.trim() })
+      .lean<IPayment>()
+      .exec()
+  },
+
   async updateStatus(
     id: string | Types.ObjectId,
     input: UpdatePaymentStatusInput

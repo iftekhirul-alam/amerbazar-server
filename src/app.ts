@@ -1,6 +1,6 @@
 import { toNodeHandler } from "better-auth/node"
 import cors from "cors"
-import express, { type Express, type RequestHandler } from "express"
+import express, { type Express, type Request, type RequestHandler } from "express"
 import helmet from "helmet"
 
 import type { AuthInstance } from "./config/auth.js"
@@ -38,7 +38,18 @@ export function createApp(options: AppOptions = {}): Express {
   }
 
   // Request body parsing with a safe size limit.
-  app.use(express.json({ limit: "1mb" }))
+  // Preserve unmodified raw bytes exclusively for Stripe webhook HMAC verification.
+  app.use(
+    express.json({
+      limit: "1mb",
+      verify(req, _res, buf) {
+        const expressReq = req as Request
+        if (expressReq.originalUrl.startsWith("/api/payments/stripe/webhook")) {
+          expressReq.rawBody = Buffer.from(buf)
+        }
+      },
+    })
+  )
   app.use(express.urlencoded({ extended: true, limit: "1mb" }))
 
   if (options.authMiddleware) {

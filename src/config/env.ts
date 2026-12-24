@@ -18,6 +18,11 @@ const mongoUriSchema = z
     "MONGODB_URI must start with mongodb:// or mongodb+srv://"
   )
 
+const optionalString = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().trim().min(1).optional()
+)
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -59,15 +64,29 @@ const envSchema = z.object({
     (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
     z.url("BETTER_AUTH_URL must be a valid URL").optional()
   ),
-  GOOGLE_CLIENT_ID: z.preprocess(
-    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-    z.string().trim().min(1).optional()
-  ),
-  GOOGLE_CLIENT_SECRET: z.preprocess(
-    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-    z.string().trim().min(1).optional()
-  ),
+  GOOGLE_CLIENT_ID: optionalString,
+  GOOGLE_CLIENT_SECRET: optionalString,
   JWT_EXPIRES_IN: z.string().trim().min(2).default("15m"),
+
+  // Stripe payment gateway (backend secrets only)
+  STRIPE_SECRET_KEY: optionalString,
+  STRIPE_WEBHOOK_SECRET: optionalString,
+  CLIENT_URL: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.url("CLIENT_URL must be a valid URL").optional()
+  ),
+
+  // Google Gemini AI Shopping Assistant (backend secret only)
+  GEMINI_API_KEY: optionalString,
+  GEMINI_MODEL: z.string().trim().min(1).default("gemini-flash-latest"),
+
+  // Transactional email notifications via Resend REST API (backend secret only)
+  RESEND_API_KEY: optionalString,
+  EMAIL_FROM: z
+    .string()
+    .trim()
+    .min(3)
+    .default("AmerBazar <onboarding@resend.dev>"),
 })
 
 const parsed = envSchema.safeParse(process.env)
@@ -89,14 +108,32 @@ export const env = {
   nodeEnv: parsed.data.NODE_ENV,
   port: parsed.data.PORT,
   clientOrigins: parsed.data.CLIENT_ORIGINS,
+  clientUrl: (
+    parsed.data.CLIENT_URL ??
+    parsed.data.CLIENT_ORIGINS[0] ??
+    "http://localhost:3000"
+  ).replace(/\/+$/, ""),
   mongodbUri: parsed.data.MONGODB_URI,
   mongodbDb: parsed.data.MONGODB_DB,
   betterAuthSecret: parsed.data.BETTER_AUTH_SECRET,
-  betterAuthUrl:
-    parsed.data.BETTER_AUTH_URL ?? `http://localhost:${parsed.data.PORT}`,
+  betterAuthUrl: (
+    parsed.data.BETTER_AUTH_URL ?? `http://localhost:${parsed.data.PORT}`
+  ).replace(/\/+$/, ""),
   googleClientId: parsed.data.GOOGLE_CLIENT_ID,
   googleClientSecret: parsed.data.GOOGLE_CLIENT_SECRET,
   jwtExpiresIn: parsed.data.JWT_EXPIRES_IN,
+  stripe: {
+    secretKey: parsed.data.STRIPE_SECRET_KEY,
+    webhookSecret: parsed.data.STRIPE_WEBHOOK_SECRET,
+  },
+  gemini: {
+    apiKey: parsed.data.GEMINI_API_KEY,
+    model: parsed.data.GEMINI_MODEL,
+  },
+  email: {
+    resendApiKey: parsed.data.RESEND_API_KEY,
+    from: parsed.data.EMAIL_FROM,
+  },
   isProduction: parsed.data.NODE_ENV === "production",
   isTest: parsed.data.NODE_ENV === "test",
 } as const

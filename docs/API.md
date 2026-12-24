@@ -88,9 +88,15 @@ Protected endpoints accept either `Authorization: Bearer <jwt>` (verified via `j
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
+| `POST` | `/api/payments/stripe/checkout` | Buyer / Admin | Create a hosted Stripe Checkout session (`{ orderId }`) using server-derived order amount/currency/customer details; generates unique `transactionId`, blocks paid/refunded duplicates (`409`), regenerates session/tx on pending/failed retry |
+| `POST` | `/api/payments/stripe/verify` | Buyer / Admin | Verify a returned Stripe Checkout session (`{ sessionId, orderId? }`) server-side (`payment_status === "paid"`, exact `amount_total`, `currency`, `sessionId`), atomically confirms order, marks listing `sold`, and releases reservation |
+| `POST` | `/api/payments/stripe/webhook` | Public (Stripe HMAC) | Signed webhook (`stripe-signature` verified against raw unmodified body) handling `checkout.session.completed`, `async_payment_succeeded`, `async_payment_failed`, and `expired` idempotently |
+| `GET` | `/api/payments/me` | Auth | Authenticated buyer's paginated payment history (`status`, `method`, `page`, `limit`) |
 | `POST` | `/api/payments/initiate` | Buyer / Admin | Create/return pending payment (`{ orderId, method }`) using server-derived order amount |
 | `GET` | `/api/payments/order/:orderId` | Buyer / Seller / Admin | Payment record for order |
+| `GET` | `/api/payments/:id/receipt` | Buyer / Seller / Admin | Download binary PDF 1.4 payment receipt (`application/pdf`) generated server-side |
 | `GET` | `/api/payments` | Admin | Paginated payment list (`status`, `method`, `page`, `limit`) |
+| `POST` | `/api/payments/:id/refund` | Admin | Refund a verified `paid` payment (`{ reason }`, min 5 chars); calls Stripe Refunds API when `stripePaymentIntentId` exists and transitions payment & order to `refunded` |
 | `PATCH` | `/api/payments/:id/status` | Admin | Idempotent transition (`paid` confirms order & marks listing `sold`; `failed`; `refunded`) |
 
 ## Reviews (`/api/reviews`)
@@ -118,3 +124,32 @@ Protected endpoints accept either `Authorization: Bearer <jwt>` (verified via `j
 | `GET` | `/api/dashboard/buyer/summary` | Auth | Order counts, spend total, wishlist count, reviews written, recent orders |
 | `GET` | `/api/dashboard/seller/summary` | Approved Seller / Admin | Listing stats, views, revenue, monthly revenue series, rating summary, recent orders |
 | `GET` | `/api/dashboard/admin/summary` | Admin | Platform users by role, pending applications/listings, GMV, order breakdown, monthly volume |
+
+## AI Shopping Assistant (`/api/assistant`)
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/assistant/chat` | Public (rate-limited) | Gemini-powered shopping assistant grounded strictly in approved (`status: "active"`) MongoDB listings, budget/location/condition parsing, AmerBazar condition explanations, buying/selling tips, and FAQs. Body: `{ message, history? }`. Returns `{ reply, recommendations, followUpSuggestions, matchedCount, appliedFilters }`. Drops any non-approved or fabricated product IDs server-side. |
+
+## Notifications (`/api/notifications`)
+
+Transactional updates also dispatch branded HTML emails via Resend when `RESEND_API_KEY` is configured (`emailStatus: "sent" | "skipped" | "failed"`).
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/notifications` | Auth | Paginated notifications for authenticated user (`?unreadOnly=true`, `page`, `limit`) + `unreadCount` |
+| `GET` | `/api/notifications/unread-count` | Auth | `{ unreadCount }` |
+| `PATCH` | `/api/notifications/read-all` | Auth | Mark all caller notifications read |
+| `PATCH` | `/api/notifications/:id/read` | Auth (Owner) | Mark single notification read |
+| `DELETE` | `/api/notifications/:id` | Auth (Owner) | Delete single notification |
+
+## Buyer–Seller Messaging (`/api/messages`)
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/messages/unread-count` | Auth | Total unread messages across caller's threads |
+| `GET` | `/api/messages/conversations` | Auth | Caller's buyer/seller threads hydrated with listing & peer info |
+| `POST` | `/api/messages/conversations` | Auth | Start or resume thread (`{ listingId, orderId?, initialMessage? }`); blocks self-messaging (`400`) |
+| `GET` | `/api/messages/conversations/:id` | Participant / Admin | Thread detail + chronological messages (`403` for non-participants) |
+| `POST` | `/api/messages/conversations/:id/messages` | Participant / Admin | Send message (`{ body }`), increments peer unread count & triggers notification/email |
+| `PATCH` | `/api/messages/conversations/:id/read` | Participant / Admin | Reset caller's unread counter for thread |

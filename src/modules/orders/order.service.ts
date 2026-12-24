@@ -3,6 +3,7 @@ import { toObjectId } from "../../lib/object-id.js"
 import type { AuthContextUser } from "../../types/express.js"
 import { buildPaginationMeta } from "../../utils/pagination.js"
 import { listingRepository } from "../listings/listing.repository.js"
+import { notifyUser } from "../notifications/notification.service.js"
 import { type IOrder, OrderModel } from "./order.model.js"
 import { orderRepository } from "./order.repository.js"
 import type {
@@ -76,6 +77,24 @@ export const orderService = {
       throw new HttpError(409, "Listing is currently reserved by another buyer")
     }
 
+    void notifyUser({
+      userId: order.buyerId,
+      type: "order_placed",
+      title: `Order placed: ${order.orderNumber}`,
+      message: `Your order for "${listing.title}" (${order.currency} ${order.amount.toLocaleString("en-US")}) is reserved. Complete payment to confirm it.`,
+      link: `/dashboard/user/orders/${String(order._id)}`,
+      ctaLabel: "Complete Payment",
+      metadata: { orderId: String(order._id) },
+    })
+    void notifyUser({
+      userId: order.sellerId,
+      type: "order_placed",
+      title: `New order received: ${order.orderNumber}`,
+      message: `A buyer placed an order for "${listing.title}". We will notify you once payment is verified.`,
+      link: `/dashboard/user/orders/${String(order._id)}`,
+      metadata: { orderId: String(order._id) },
+    })
+
     return serializeOrder(order)
   },
 
@@ -144,6 +163,15 @@ export const orderService = {
       by: actor.id,
       note: note || "Order shipped by seller",
     })
+    void notifyUser({
+      userId: order.buyerId,
+      type: "order_shipped",
+      title: `Order shipped: ${order.orderNumber}`,
+      message: `Your order for "${order.listingSnapshot.title}" has been shipped. Confirm delivery once you inspect the item.`,
+      link: `/dashboard/user/orders/${String(order._id)}`,
+      ctaLabel: "Track Order",
+      metadata: { orderId: String(order._id) },
+    })
     return serializeOrder(updated!)
   },
 
@@ -162,6 +190,14 @@ export const orderService = {
       status: "delivered",
       by: actor.id,
       note: note || "Delivery confirmed",
+    })
+    void notifyUser({
+      userId: order.sellerId,
+      type: "order_delivered",
+      title: `Order delivered: ${order.orderNumber}`,
+      message: `The buyer confirmed delivery for "${order.listingSnapshot.title}". Thank you for selling on AmerBazar!`,
+      link: `/dashboard/user/orders/${String(order._id)}`,
+      metadata: { orderId: String(order._id) },
     })
     return serializeOrder(updated!)
   },
@@ -187,6 +223,14 @@ export const orderService = {
       note: note || "Order cancelled",
     })
     await listingRepository.releaseReservation(order.listingId, order._id)
+    void notifyUser({
+      userId: order.sellerId,
+      type: "order_cancelled",
+      title: `Order cancelled: ${order.orderNumber}`,
+      message: `The unpaid order for "${order.listingSnapshot.title}" was cancelled and the listing is available again.`,
+      link: `/dashboard/user/orders/${String(order._id)}`,
+      metadata: { orderId: String(order._id) },
+    })
     return serializeOrder(updated!)
   },
 }

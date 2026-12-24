@@ -14,7 +14,11 @@
     "lint:fix": "eslint . --fix",
     "db:verify": "tsx scripts/verify-db.ts",
     "api:verify": "tsx scripts/verify-api.ts",
-    "auth:verify": "tsx scripts/verify-auth.ts"
+    "auth:verify": "tsx scripts/verify-auth.ts",
+    "stripe:verify": "tsx scripts/verify-stripe.ts",
+    "assistant:verify": "tsx scripts/verify-assistant.ts",
+    "features:verify": "tsx scripts/verify-features.ts",
+    "seed:catalog": "tsx scripts/seed-catalog.ts"
   },
   "engines": {
     "node": ">=20"

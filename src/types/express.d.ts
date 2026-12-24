@@ -15,6 +15,8 @@ declare global {
   namespace Express {
     interface Request {
       user?: AuthContextUser
+      /** Raw unmodified request body captured for webhook HMAC verification. */
+      rawBody?: Buffer
     }
   }
 }

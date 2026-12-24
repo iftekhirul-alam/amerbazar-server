@@ -1,6 +1,7 @@
 import { HttpError } from "../../lib/http-error.js"
 import type { AuthContextUser } from "../../types/express.js"
 import { buildPaginationMeta } from "../../utils/pagination.js"
+import { notifyUser } from "../notifications/notification.service.js"
 import { userRepository } from "../users/user.repository.js"
 import {
   type ISellerApplication,
@@ -108,6 +109,15 @@ export const sellerApplicationService = {
         businessName: existing.businessName,
         businessDescription: existing.businessDescription,
       })
+      void notifyUser({
+        userId: existing.userId,
+        type: "seller_approved",
+        title: "Seller application approved!",
+        message: `Congratulations! "${existing.businessName}" is now approved on AmerBazar. You can start creating listings from your Seller Hub.`,
+        link: "/dashboard/seller/listings",
+        ctaLabel: "Go to Seller Hub",
+        metadata: { applicationId: String(reviewed._id) },
+      })
     } else {
       const applicant = await userRepository.findById(existing.userId)
       await userRepository.updateRoleAndSellerStatus(
@@ -115,6 +125,14 @@ export const sellerApplicationService = {
         applicant?.role === "seller" ? "seller" : "user",
         "rejected"
       )
+      void notifyUser({
+        userId: existing.userId,
+        type: "seller_rejected",
+        title: "Seller application update",
+        message: `Your seller application for "${existing.businessName}" was not approved.${input.rejectionReason ? ` Reason: ${input.rejectionReason}` : ""}`,
+        link: "/become-a-seller",
+        metadata: { applicationId: String(reviewed._id) },
+      })
     }
 
     return serializeApplication(reviewed, true)

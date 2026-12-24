@@ -9,7 +9,7 @@ import { HttpError } from "../lib/http-error.js"
  */
 export const corsOptions: CorsOptions = {
   origin(origin, callback) {
-    // Requests without an Origin header (curl, health checks, server-to-server)
+    // Requests without an Origin header (curl, health checks, Stripe webhooks)
     // are not subject to browser CORS.
     if (!origin) {
       callback(null, true)

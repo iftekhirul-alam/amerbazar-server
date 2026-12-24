@@ -1,5 +1,8 @@
 import { CategoryModel } from "./categories/category.model.js"
 import { ListingModel } from "./listings/listing.model.js"
+import { ConversationModel } from "./messages/conversation.model.js"
+import { MessageModel } from "./messages/message.model.js"
+import { NotificationModel } from "./notifications/notification.model.js"
 import { OrderModel } from "./orders/order.model.js"
 import { PaymentModel } from "./payments/payment.model.js"
 import { ReviewModel } from "./reviews/review.model.js"
@@ -14,10 +17,13 @@ export const domainModels = [
   PaymentModel,
   ReviewModel,
   SellerApplicationModel,
+  NotificationModel,
+  ConversationModel,
+  MessageModel,
 ] as const
 
 /**
- * Ensures all 7 core business collections and their declared indexes exist.
+ * Ensures all business collections and their declared indexes exist.
  * Safe to run repeatedly in production or verification scripts.
  */
 export async function syncAllIndexes(): Promise<string[]> {
@@ -34,7 +40,10 @@ export async function syncAllIndexes(): Promise<string[]> {
 
 export {
   CategoryModel,
+  ConversationModel,
   ListingModel,
+  MessageModel,
+  NotificationModel,
   OrderModel,
   PaymentModel,
   ReviewModel,

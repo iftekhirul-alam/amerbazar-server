@@ -20,11 +20,27 @@ export const COLLECTIONS = {
   payments: "payments",
   reviews: "reviews",
   sellerApplications: "sellerApplications",
+  notifications: "notifications",
+  conversations: "conversations",
+  messages: "messages",
 } as const
 
-export const PLANNED_COLLECTIONS = {
-  notifications: "notifications",
-} as const
+export const PLANNED_COLLECTIONS = {} as const
+
+export const NOTIFICATION_TYPES = [
+  "order_placed",
+  "payment_paid",
+  "order_shipped",
+  "order_delivered",
+  "order_cancelled",
+  "order_refunded",
+  "listing_approved",
+  "listing_rejected",
+  "seller_approved",
+  "seller_rejected",
+  "new_message",
+] as const
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
 export const AUTH_INFRA_COLLECTIONS = [
   "session",

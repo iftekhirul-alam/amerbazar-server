@@ -5,6 +5,7 @@ import { toObjectId } from "../../lib/object-id.js"
 import type { AuthContextUser } from "../../types/express.js"
 import { buildPaginationMeta, escapeRegex } from "../../utils/pagination.js"
 import { categoryRepository } from "../categories/category.repository.js"
+import { notifyUser } from "../notifications/notification.service.js"
 import { OrderModel } from "../orders/order.model.js"
 import { type IListing, ListingModel } from "./listing.model.js"
 import { listingRepository } from "./listing.repository.js"
@@ -228,6 +229,28 @@ export const listingService = {
       input.rejectionReason ?? ""
     )
     if (!updated) throw new HttpError(404, "Listing not found")
+
+    if (input.status === "active") {
+      void notifyUser({
+        userId: updated.sellerId,
+        type: "listing_approved",
+        title: `Listing approved: ${updated.title}`,
+        message: `Your listing "${updated.title}" is now live on AmerBazar and visible to buyers.`,
+        link: `/listings/${updated.slug}`,
+        ctaLabel: "View Live Listing",
+        metadata: { listingId: String(updated._id) },
+      })
+    } else if (input.status === "rejected") {
+      void notifyUser({
+        userId: updated.sellerId,
+        type: "listing_rejected",
+        title: `Listing needs updates: ${updated.title}`,
+        message: `Your listing "${updated.title}" was rejected.${input.rejectionReason ? ` Reason: ${input.rejectionReason}` : ""}`,
+        link: "/dashboard/seller/listings",
+        metadata: { listingId: String(updated._id) },
+      })
+    }
+
     return serializeListing(updated)
   },
 
